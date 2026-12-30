@@ -1,0 +1,138 @@
+# Tarnfield Underwriting Intelligence Platform
+
+Reads broker submissions (PDF and Excel), checks them, and gives underwriters a short assessment in which every value links to its source. Six Lyzr ADK agents prepare the file. People make every insurance decision.
+
+Tarnfield is fictional. So are the appetite guide, the businesses and the brokers.
+
+## Status
+
+| Area | State |
+|---|---|
+| Intake, OCR, evidence checks, TIV, appetite rules, authority, human workflow, audit | Working and tested |
+| Lyzr agents | Built on the published `lyzr-adk` 0.1.13. They need `LYZR_API_KEY`. All five sample scenarios have run end to end on live Lyzr agents (30 December 2026) |
+| Deployment | Dockerfiles, `docker-compose.yml` and `render.yaml` are included. **Nothing is deployed, and the images have not been built** |
+
+Without a key, agent runs are stored as "not configured" and the assessment fails visibly. The application never invents agent output.
+
+## Run it (Windows)
+
+You need Python 3.12, Node 24, PostgreSQL 17 and, for scanned PDFs, Tesseract.
+
+```powershell
+cd backend
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
+copy .env.example .env      # then fill in JWT_SECRET, DEMO_PASSWORD and LYZR_API_KEY
+cd ..\frontend
+npm install
+cd ..
+.\dev.ps1                   # starts everything and prints the address to open
+```
+
+`dev.ps1` keeps its database in `.local\pgdata` and does not touch any other PostgreSQL server. With Docker instead: `docker compose up --build`.
+
+Then, from `backend`:
+
+```powershell
+.venv\Scripts\python.exe -m scripts.check_lyzr       # one real agent call, to prove the key works
+.venv\Scripts\python.exe -m scripts.seed --samples   # sends scenarios 1 to 5 through the real agents
+```
+
+Run `seed --samples` once: each run adds five more submissions.
+
+### Demo accounts
+
+All use the password in `DEMO_PASSWORD`.
+
+| Email | Role |
+|---|---|
+| imani@tarnfield.example | Underwriting Assistant |
+| theo@tarnfield.example | Underwriter |
+| renata@tarnfield.example | Senior Underwriter |
+| callum@tarnfield.example | Chief Underwriting Officer |
+| noor@tarnfield.example | Administrator |
+
+## Demonstration
+
+1. As Imani, add a submission with the four files in `samples/6-live-demo-upload`.
+2. Select any extracted value. The original line or cell is highlighted.
+3. On **TIV**, see the $600,000 difference. Settle it with a reason.
+4. On **Clarification**, edit and approve the drafted request.
+5. As Theo, open **Decision**. Quote is blocked: the store is a frame building in South Carolina. Refer it.
+6. As Renata, record the final decision, then read **History**.
+
+| Sample | What it shows |
+|---|---|
+| 1-clean-standard | Complete, within appetite, Underwriter authority |
+| 2-tiv-conflict | Application $9.6M, schedule $13.6M, and a duplicated address. The figures fall in different authority bands |
+| 3-outside-appetite | Solvent blending that the broker calls "light manufacturing". Low TIV, still a mandatory referral |
+| 4-missing-information | No claims history, sprinklers not confirmed at one location |
+| 5-cuo-authority | $72.5M TIV. The broker note is a scan, so it is read with OCR |
+| 6-live-demo-upload | For the live upload |
+
+`python -m scripts.generate_samples` recreates these files and the 22-page guide.
+
+## Confirmed requirements from Dana
+
+These come from the brief and are enforced by the server, not only by the screens.
+
+- Agents prepare. Only people quote, decline or refer, and a reason is required.
+- Every appetite exception is referred, whatever the TIV.
+- Authority: up to and including $10M Underwriter; above $10M up to and including $50M Senior Underwriter; above $50M CUO.
+- An unverified TIV gives nobody authority. Conflicting values are settled by a person.
+- Every extracted value links to a page or cell.
+- Broker requests need human approval.
+- Agent runs, rules, overrides and decisions are recorded and cannot be changed.
+
+## Fictional underwriting assumptions
+
+**Confirm these with the business before any real use.**
+
+- The whole appetite guide: industries, building types, states, ages, limits and claim thresholds.
+- TIV is building plus contents plus business income. The tolerance is $1.
+- "Restricted", "outside appetite" and "not listed" all count as exceptions.
+- A referral goes to a Senior Underwriter, or the CUO when the TIV needs it.
+- The person who refers an exception cannot also make the final decision on it.
+- Once an exception is found, correcting a value does not remove the duty to refer.
+- Assistants may verify a TIV and approve broker requests.
+- The priority score, and claims counted over five years.
+
+## Technical decisions
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LYZR.md](docs/LYZR.md). In short:
+
+- One backend-run workflow with structured handovers, not six chatbots.
+- Python calculates totals, rules, colours, referral and authority. Agents never do.
+- The software checks that each cited line or cell contains the value.
+- If an agent that feeds the checks fails, nothing in that assessment is shown as green. The Summary agent runs last and only describes findings, so its failure leaves the colours as they are.
+- An agent can raise a doubt that stops the workflow. It can never clear one.
+
+## Tests
+
+```powershell
+cd backend; .venv\Scripts\python.exe -m pytest
+```
+
+97 tests use the real API, PostgreSQL, sample files and Lyzr SDK. Only the Lyzr *server* is replaced, by `tests/stub_lyzr.py`. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
+
+## Deploy
+
+1. Push the repository to GitHub.
+2. On Render, choose New > Blueprint and select it. Enter `DEMO_PASSWORD` and `LYZR_API_KEY`.
+3. Set `BACKEND_URL` on the frontend to the backend's https address and redeploy the frontend. The address is fixed at build time.
+
+Environment variables are described in `backend/.env.example` and `frontend/.env.example`.
+
+## Known limitations
+
+- Prompts have had one round of tuning on the sample files only. Accuracy on real broker documents has not been measured. Repeat runs can word findings differently, and an agent can raise a doubt that turns out to be nothing.
+- Each assessment makes one Lyzr call per document plus five. When Lyzr credits run out (error 402), the run is marked as incomplete and must be run again.
+- No email connection. Submissions are uploaded, and a person sends approved requests and records that.
+- Assessments run on threads inside one backend process. A restart marks a running assessment as failed, so it can be run again. High volume needs a job queue.
+- Files are stored in PostgreSQL. Large volumes need object storage.
+- PDF pages are shown as images, so text cannot be selected. "Open original" gives the real file.
+- PDF evidence points to a line, not a word.
+- Only PDF and .xlsx files are read. A formula without a saved result is reported and not calculated.
+- Sign-in uses demo accounts. There is no single sign-on, password reset or sign-in rate limit.
+- The guide PDF is version 1. Later versions exist only in the guide editor.
+- The audit chain shows tampering, but a database owner could still remove the protection.
