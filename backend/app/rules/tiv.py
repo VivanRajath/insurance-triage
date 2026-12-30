@@ -140,9 +140,9 @@ def reconcile(schedule: list[Loc], application_locs: list[Loc], application: lis
               "There is nothing to compare the schedule against.", [])
     value_refs = [r for loc in schedule for p in PARTS if (r := loc.refs.get(p))]
     if schedule and sched_tiv is not None and abs(sched_tiv - total) > tolerance:
-        issue("conflicting_value", "The schedule's total does not match its rows",
-              f"The schedule states {usd(sched_tiv)}; its rows add to {usd(total)}, "
-              f"a difference of {usd(abs(sched_tiv - total))}.",
+        issue("conflicting_value", "The schedule's total does not match the rows that were read",
+              f"The schedule states {usd(sched_tiv)}; the rows read add to {usd(total)}, "
+              f"a difference of {usd(abs(sched_tiv - total))}. A row may have been missed or misread, or the document may be wrong.",
               [s.ref for s in schedule_stated] + value_refs[:6], sched_tiv - total)
     if schedule and app_tiv is not None and abs(app_tiv - total) > tolerance:
         issue("conflicting_value", "Application TIV does not match the property schedule",

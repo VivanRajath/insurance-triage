@@ -1,8 +1,10 @@
 """Other ways around the same controls, found while fixing the gaps in test_zz_review_gaps.py."""
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 
+from app.agents.pipeline import separate_rows
 from app.documents.evidence import read_date, read_money, read_year
 from scripts import generate_samples as g
 from tests.test_zz_review_gaps import exceptions, scenario, send, workbook  # noqa: F401
@@ -124,3 +126,34 @@ def test_us_effective_date_sets_priority(flow):
     soon = (date.today() + timedelta(days=10)).strftime("%m/%d/%Y")
     d = send(flow, {**scenario(), "effective": soon})
     assert any("Cover is due to start" in r for r in d["assessment"]["priority_reasons"])
+
+
+def cells(row, *names):
+    return [SimpleNamespace(name=n, source_ref=f"D2:S!{'ABCDEF'[i]}{row}") for i, n in enumerate(names)]
+
+
+def numbered(groups):
+    out = {}
+    for number, _, item in separate_rows(groups):
+        out.setdefault(number, set()).add(item.source_ref)
+    return out
+
+
+def test_rows_that_cite_different_cells_stay_separate():
+    a, b = cells(5, "address", "building_value"), cells(6, "address", "building_value")
+    want = {"1": {"D2:S!A5", "D2:S!B5"}, "1.2": {"D2:S!A6", "D2:S!B6"}}
+    assert numbered([("1", a), ("1", b)]) == want
+    assert numbered([("1", a + b)]) == want  # merged by the agent
+    assert numbered([("1", a), ("1", a)]) == {"1": want["1"]}  # the same row twice is one row
+    assert numbered([("1", a[:1]), ("1", a[1:])]) == {"1": want["1"]}  # one row in two pieces
+    assert set(numbered([("1", a), ("1", b), ("1.2", cells(7, "address"))])) == {"1", "1.2", "1.3"}  # 1.2 is already in the document
+
+
+def test_claim_over_two_rows_is_one_claim_with_the_amounts_added(flow):
+    s = scenario()
+    s["claims"] = [("BO-1", "2024-03-14", "Property", "Fire, building", "Closed", 150_000, 0), ("BO-1", "2024-03-14", "Property", "Fire, contents", "Closed", 140_000, 0)]
+    d = send(flow, s)
+    by = {f["rule_code"]: f for f in d["findings"]}
+    assert "$290,000 over 2 rows" in by["CLM-104"]["explanation"] and by["CLM-104"]["is_exception"]
+    assert "1 claim(s)" in next(f for f in d["findings"] if f["criterion"] == "Claim count (five years)")["explanation"]
+    assert len(d["claims"]) == 2  # both rows are kept

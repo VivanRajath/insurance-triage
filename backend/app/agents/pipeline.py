@@ -73,6 +73,44 @@ def field_key(name: str) -> str:
     return re.sub(r"[^a-z]+", "_", name.lower()).strip("_")
 
 
+def separate_rows(groups: list[tuple[str, list]]) -> list[tuple[str, str, object]]:
+    """Gives every row its own number: two buildings at location 1 become 1 and 1.2. Returns (number, number as written, item).
+
+    A row is a different one when it gives the same attribute from a different line or cell. That holds whether the
+    agent returned the rows apart or merged them."""
+    taken = {str(no).strip()[:32] for no, _ in groups}
+    rows: dict[str, list[tuple[str, dict]]] = {}  # number as written -> [(its own number, {attribute: ref})]
+    out = []
+
+    def line(ref):
+        return re.sub(r"(![A-Z]+)(?=\d+$)", "!", ref)  # D2:Schedule!F7 -> D2:Schedule!7
+
+    def fits(held, item):
+        return held.get(item.name) in (None, item.source_ref)
+
+    def new_row(written):
+        n = len(rows[written]) + 1
+        while n > 1 and f"{written}.{n}" in taken:
+            n += 1
+        number = written if n == 1 else f"{written}.{n}"
+        taken.add(number)
+        rows[written].append((number, {}))
+        return rows[written][-1]
+    for no, items in groups:
+        written = str(no).strip()[:32]
+        rows.setdefault(written, [])
+        home = next((r for r in rows[written] if all(fits(r[1], i) for i in items)), None) or new_row(written)
+        for i in items:
+            row = home
+            if not fits(home[1], i):
+                free = [r for r in rows[written] if fits(r[1], i)]
+                same_line = [r for r in free if line(i.source_ref) in {line(x) for x in r[1].values()}]
+                row = next(iter(same_line or free), None) or new_row(written)
+            row[1][i.name] = i.source_ref
+            out.append((row[0], written, i))
+    return out
+
+
 class Pipeline:
     def __init__(self, db: Session, assessment_id: int, gateway: LyzrGateway):
         self.db, self.gateway = db, gateway
@@ -203,6 +241,7 @@ class Pipeline:
                 value=value, confidence=Decimal(str(round(min(1, max(0, item.confidence)), 3))), verification=status,
                 source_reference_id=self.ref_ids.get(item.source_ref), note=note))
 
+        found: dict[tuple, list] = {}
         for r in self.call(jobs) if jobs else []:
             if not r.output:
                 continue
@@ -211,13 +250,14 @@ class Pipeline:
                 self.types[r.target] = o.document_type
             for item in o.fields:
                 keep(r.target, "business", "", item)
-            for loc in o.locations:
-                for item in loc.attributes:
-                    keep(r.target, "location", loc.location_no, item)
-            for c in o.claims:
-                for item in c.attributes:
-                    keep(r.target, "claim", c.claim_no, item)
+            found.setdefault((r.target, "location"), []).extend((x.location_no, x.attributes) for x in o.locations)
+            found.setdefault((r.target, "claim"), []).extend((x.claim_no, x.attributes) for x in o.claims)
             self.missing += [(r.target, m.field, m.reason) for m in o.missing_fields]
+        self.written_no: dict[tuple, str] = {}
+        for (label, entity), rows in found.items():
+            for number, written, item in separate_rows(rows):
+                self.written_no[label, entity, number] = written
+                keep(label, entity, number, item)
         # A correction must survive even when the agent leaves that field out this time.
         present = {(self.label_of(f), f.entity, f.entity_no, f.name) for f in self.fields}
         for key, fix in corrections.items():
@@ -465,7 +505,12 @@ class Pipeline:
         refs = [next((r for r in c.refs.values() if r), "") for c in rows]
         fields = [f for c in rows for f in self.raw[id(c)].values()]
         sure, conf = all(self.ok(f) for f in fields), min(float(f.confidence) for f in fields)
-        count = Fact(len(rows), refs, conf, sure, note=f"{len(rows)} claim(s) in the last five years.{undated}")
+        # Rows that share a claim number are parts of one claim: count it once and add the parts up.
+        claims: dict[tuple, list[Claim]] = {}
+        for c in rows:
+            written = self.written_no.get((self.label_of(c), "claim", c.claim_no), c.claim_no)
+            claims.setdefault((c.document_id, written or id(c)), []).append(c)
+        count = Fact(len(claims), refs, conf, sure, note=f"{len(claims)} claim(s) in the last five years.{undated}")
         unread = [f'{c.claim_no} says "{g[k].value}"' for c in rows if c.incurred is None and (g := self.raw[id(c)])
                   for k in ("incurred", "paid", "reserved") if k in g and read_money(g[k].value) is None]
         unread = f"A claim amount could not be read: {'; '.join(unread)}." if unread else ""
@@ -475,9 +520,12 @@ class Pipeline:
         elif len(known) < len(rows) and not unread:
             top = Fact(state="missing", refs=refs, note="At least one claim has no incurred amount.")
         else:
-            big = max(known, key=lambda c: c.incurred)
-            top = Fact(float(big.incurred), [big.refs.get("incurred") or refs[0]], conf, sure,
-                       note=f"Largest: {big.claim_no}, {tiv_engine.usd(big.incurred)}.{undated}", unread=unread)
+            def total(parts):
+                return sum((c.incurred for c in parts if c.incurred is not None), Decimal(0))
+            big = max(claims.values(), key=total)
+            top = Fact(float(total(big)), [r for c in big if (r := c.refs.get("incurred"))] or refs[:1], conf, sure,
+                       note=f"Largest: {big[0].claim_no}, {tiv_engine.usd(total(big))}"
+                            f"{f' over {len(big)} rows' if len(big) > 1 else ''}.{undated}", unread=unread)
         return {"claims_count": count, "largest_claim": top}
 
     def apply_appetite(self, res: AgentResult):
@@ -531,7 +579,10 @@ class Pipeline:
                           if b["doc"] == self.label_of(loc) and b["location_no"] == loc.location_no), None)
             unread = [k for k in tiv_engine.PARTS if k in g and g[k].value and getattr(loc, k) is None]
             complete = all(getattr(loc, p) is not None for p in tiv_engine.PARTS)
-            facts[("location", f"Location {loc.location_no}")] = {
+            subject = f"Location {loc.location_no}"
+            if ("location", subject) in facts:  # two schedules can both have a location 1
+                subject += f" ({self.label_of(loc)})"
+            facts[("location", subject)] = {
                 "state": state,
                 "construction": from_agent("construction", m.construction_code if m else "", "unclear"),
                 "sprinklered": from_agent("sprinklered", m.sprinklered if m else "", "not_stated"),
