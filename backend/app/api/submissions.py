@@ -121,6 +121,7 @@ def detail(sid: int, assessment_id: int | None = None, db: Session = Depends(get
     if not sub:
         raise HTTPException(404, "Submission not found")
     runs = db.scalars(select(Assessment).where(Assessment.submission_id == sid).order_by(Assessment.version)).all()
+    db.refresh(sub)  # a run may have finished since the first read; its result must be shown with it
     aid = assessment_id or sub.current_assessment_id
     a = next((r for r in runs if r.id == aid), None)
     if assessment_id and not a:

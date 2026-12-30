@@ -113,7 +113,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LYZR.md](docs/LYZR.md
 cd backend; .venv\Scripts\python.exe -m pytest
 ```
 
-97 tests use the real API, PostgreSQL, sample files and Lyzr SDK. Only the Lyzr *server* is replaced, by `tests/stub_lyzr.py`. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
+140 tests use the real API, PostgreSQL, sample files and Lyzr SDK. Only the Lyzr *server* is replaced, by `tests/stub_lyzr.py`. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
 
 ## Deploy
 
