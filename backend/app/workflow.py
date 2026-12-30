@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import (Assessment, ClarificationRequest, Decision, Finding, HumanReview, Submission, TivCalculation, User)
-from .rules.authority import decision_options
+from .rules.authority import RANK_NAMES, decision_options, required_rank
 
 
 def tiv_state(db: Session, assessment_id: int | None) -> dict:
@@ -28,15 +28,43 @@ def tiv_state(db: Session, assessment_id: int | None) -> dict:
             "status": calc.status}
 
 
+def authority_for(db: Session, submission_id: int, assessment_id: int | None) -> dict:
+    """The one place that says who may decide. The screen, the audit entry and the block all use it.
+
+    The highest figure in the documents sets the authority needed. A lower TIV counts only once somebody who
+    holds that higher authority has verified it. Every assessment of the submission is looked at, so correcting
+    a value or adding a document and running again does not lower the authority either."""
+    tiv = tiv_state(db, assessment_id)
+    out = {"tiv": tiv, "rank": required_rank(tiv["amount"], tiv["verified"]), "basis": tiv["amount"], "reason": ""}
+    if out["rank"] is None:
+        return out
+    figures = [f for c in db.scalars(select(TivCalculation).join(Assessment, Assessment.id == TivCalculation.assessment_id).where(
+        Assessment.submission_id == submission_id)) for f in (c.application_tiv, c.schedule_stated_tiv, c.schedule_calculated_tiv) if f]
+    highest = max(figures, default=tiv["amount"])
+    higher = required_rank(highest, True)
+    if higher <= out["rank"]:
+        return out
+    agreed = next((r for r in db.scalars(select(HumanReview).where(
+        HumanReview.submission_id == submission_id, HumanReview.kind == "tiv_verification").order_by(HumanReview.id.desc()))
+        if Decimal(r.data["verified_tiv"]) == tiv["amount"] and r.data.get("authority_rank", 0) >= higher), None)
+    if agreed:
+        out["reason"] = f"The documents also show ${highest:,.0f}. {agreed.user.name} ({RANK_NAMES[agreed.data['authority_rank']]}) verified the lower figure."
+    else:
+        out |= {"rank": higher, "basis": highest, "reason":
+                f"The documents also show ${highest:,.0f}, which needs {RANK_NAMES[higher]} authority. "
+                f"The lower TIV of ${tiv['amount']:,.0f} does not count until a {RANK_NAMES[higher]} verifies it."}
+    return out
+
+
 def options_for(db: Session, sub: Submission, user: User) -> dict:
     a = db.get(Assessment, sub.current_assessment_id) if sub.current_assessment_id else None
-    tiv = tiv_state(db, sub.current_assessment_id)
+    authority = authority_for(db, sub.id, sub.current_assessment_id)
     prior = [(d.user_id, d.outcome, d.referred_to_rank) for d in db.scalars(
         select(Decision).where(Decision.submission_id == sub.id).order_by(Decision.id))]
     running = db.scalar(select(Assessment.id).where(Assessment.submission_id == sub.id, Assessment.status == "running"))
     stale = a and needs_reassessment(db, sub, a)
-    return decision_options(rank=user.role.authority_rank, user_id=user.id, tiv=tiv["amount"],
-                            tiv_verified=tiv["verified"], mandatory_referral=sub.mandatory_referral, prior=prior,
+    return decision_options(rank=user.role.authority_rank, user_id=user.id, tiv=authority["basis"],
+                            tiv_verified=authority["tiv"]["verified"], authority_reason=authority["reason"], mandatory_referral=sub.mandatory_referral, prior=prior,
                             assessed=bool(a and a.status in ("complete", "partial") and not running and not stale))
 
 

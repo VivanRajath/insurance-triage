@@ -67,7 +67,7 @@ export type Breakdown = {
   calculated: string; stated_total: string | null; refs: Record<string, string>; missing: string[];
 };
 export type Tiv = {
-  id?: number; state: string; verified: boolean; verified_amount: string | null; required_role: string | null; application_tiv: string | null;
+  id?: number; state: string; verified: boolean; verified_amount: string | null; required_role: string | null; authority_reason: string; application_tiv: string | null;
   schedule_stated_tiv: string | null; schedule_calculated_tiv: string | null; breakdown?: Breakdown[]; methodology?: string;
   discrepancies?: { kind: string; title: string; detail: string; refs: string[]; impact: string | null }[];
   review: { by: string; reason: string; at: string; lines: { label: string; amount: string; included: boolean; note: string }[] } | null;

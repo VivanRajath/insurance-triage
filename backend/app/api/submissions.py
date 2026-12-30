@@ -12,9 +12,9 @@ from ..intake import add_documents, begin_assessment, create_submission, read_up
 from ..models import (AgentExecution, Assessment, AuditEvent, Claim, ClarificationRequest, ClarificationRevision,
                       Decision, Document, ExtractedField, Finding, HumanReview, Location, Recommendation, SourceReference,
                       Submission, User)
-from ..rules.authority import RANK_NAMES, required_rank
+from ..rules.authority import RANK_NAMES
 from ..security import require
-from ..workflow import needs_reassessment, options_for, refresh_stage, tiv_state
+from ..workflow import authority_for, needs_reassessment, options_for, refresh_stage, tiv_state
 
 router = APIRouter(prefix="/api", tags=["submissions"])
 Reason = Field(min_length=10, max_length=4000)
@@ -130,7 +130,8 @@ def detail(sid: int, assessment_id: int | None = None, db: Session = Depends(get
     def of(model, *skip):
         return [row(x, *skip) for x in db.scalars(select(model).where(model.assessment_id == a.id).order_by(model.id))] if a else []
 
-    tiv = tiv_state(db, aid)
+    authority = authority_for(db, sid, aid)
+    tiv = authority["tiv"]
     reviews = db.scalars(select(HumanReview).where(HumanReview.submission_id == sid).order_by(HumanReview.id)).all()
     findings = of(Finding)
     overrides = {r.target_id: r for r in reviews if r.kind == "finding_override"}
@@ -151,7 +152,6 @@ def detail(sid: int, assessment_id: int | None = None, db: Session = Depends(get
                for s in db.scalars(select(SourceReference).where(SourceReference.document_id.in_(docs), SourceReference.ref.in_(cited)))}
     clar = db.scalars(select(ClarificationRequest).where(ClarificationRequest.submission_id == sid).order_by(ClarificationRequest.id.desc()))
     names = {u.id: u.name for u in db.scalars(select(User))}
-    rank = required_rank(tiv["amount"], tiv["verified"])
     return {
         **brief(sub), "broker_email": sub.broker.email, "assessment": {**row(a), "guide_version": a.guide_version.version} if a else None,
         "is_current": aid == sub.current_assessment_id,
@@ -162,7 +162,7 @@ def detail(sid: int, assessment_id: int | None = None, db: Session = Depends(get
         "fields": fields, "locations": of(Location), "claims": of(Claim), "findings": findings, "sources": sources,
         "tiv": {**(row(tiv["calc"]) if tiv["calc"] else {}), "state": tiv["status"], "verified": tiv["verified"],
                 "verified_amount": str(tiv["amount"]) if tiv["amount"] is not None else None,
-                "required_role": RANK_NAMES.get(rank),
+                "required_role": RANK_NAMES.get(authority["rank"]), "authority_reason": authority["reason"],
                 "review": {"by": tiv["review"].user.name, "reason": tiv["review"].reason, "at": tiv["review"].created_at.isoformat(),
                            "lines": tiv["review"].data["lines"]} if tiv["review"] else None},
         "recommendation": row(rec) if rec else None,
@@ -268,15 +268,16 @@ def verify_tiv(sid: int, body: TivVerification, db: Session = Depends(get_db), u
     if total <= 0:
         raise HTTPException(400, "The verified TIV must be more than zero")
     db.add(HumanReview(submission_id=sid, assessment_id=calc.assessment_id, user_id=user.id, kind="tiv_verification", target_id=calc.id,
-                       data={"fingerprint": calc.fingerprint, "verified_tiv": str(total),
+                       data={"fingerprint": calc.fingerprint, "verified_tiv": str(total), "authority_rank": user.role.authority_rank,
                              "lines": [ln.model_dump(mode="json") for ln in body.lines]}, reason=body.reason))
     refresh_stage(db, sub)
-    rank = required_rank(total, True)
-    audit.record(db, "tiv.verified", f"TIV verified at ${total:,.2f}; {RANK_NAMES[rank]} authority applies", submission_id=sid, user=user,
+    authority = authority_for(db, sid, sub.current_assessment_id)
+    role = RANK_NAMES[authority["rank"]]
+    audit.record(db, "tiv.verified", " ".join([f"TIV verified at ${total:,.2f}; {role} authority applies.", authority["reason"]]).strip(), submission_id=sid, user=user,
                  data={"calculation_id": calc.id, "application_tiv": calc.application_tiv, "schedule_tiv": calc.schedule_calculated_tiv,
-                       "verified_tiv": total, "reason": body.reason})
+                       "verified_tiv": total, "required_role": role, "reason": body.reason})
     db.commit()
-    return {"verified_tiv": str(total), "required_role": RANK_NAMES[rank]}
+    return {"verified_tiv": str(total), "required_role": role}
 
 
 # ---------- broker clarification ----------
