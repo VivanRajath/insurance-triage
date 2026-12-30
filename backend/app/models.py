@@ -312,6 +312,7 @@ class Finding(Base):
     criterion: Mapped[str] = mapped_column(String(200))
     colour: Mapped[str] = mapped_column(String(10))
     is_exception: Mapped[bool] = mapped_column(Boolean, default=False)
+    unread: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # text is there but could not be read
     explanation: Mapped[str] = mapped_column(Text)
     rule_code: Mapped[str] = mapped_column(String(20), default="")
     rule_page: Mapped[int | None] = mapped_column(Integer)

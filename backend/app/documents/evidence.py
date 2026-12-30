@@ -1,4 +1,4 @@
-"""Checks that a value an agent reported is really present where the agent says it is."""
+"""Checks that a value an agent reported is really present where the agent says it is, and reads numbers."""
 import re
 from decimal import Decimal, InvalidOperation
 
@@ -20,6 +20,25 @@ def to_money(text) -> Decimal | None:
         return None
     scale = {"million": 1_000_000, "mm": 1_000_000, "m": 1_000_000, "k": 1000}.get((m[2] or "").lower(), 1)
     return -n * scale if m[1].startswith("(") else n * scale
+
+
+def read_money(text) -> Decimal | None:
+    """Like to_money, but words may surround the number: "$5,000,000 per occurrence".
+
+    Only when there is exactly one number. A small bare number, as in "see note 5", is not an amount."""
+    exact = to_money(text)
+    if exact is not None or not text:
+        return exact
+    found = re.findall(r"(\$\s*)?(\d[\d,]*(?:\.\d+)?(?:\s*(?:million|mm|m|k)\b)?)", str(text), re.I)
+    if len(found) != 1:
+        return None
+    n = to_money(found[0][1].rstrip(","))
+    return n if n is not None and (found[0][0] or n >= 1000) else None
+
+
+def read_year(text: str) -> int | None:
+    """The oldest year in the text: "1974 (renovated 2015)" is a 1974 building."""
+    return min((int(y) for y in re.findall(r"(?<!\d)((?:1[789]|20)\d\d)(?!\d)", text or "")), default=None)
 
 
 def _norm(text: str) -> str:

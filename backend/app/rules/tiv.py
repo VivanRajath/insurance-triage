@@ -27,6 +27,7 @@ class Loc:
     stated_total: Decimal | None = None
     refs: dict = field(default_factory=dict)  # column -> ref
     unverified: list = field(default_factory=list)  # columns whose evidence check failed
+    unread: dict = field(default_factory=dict)  # column -> text that is there but is not an amount
 
 
 @dataclass
@@ -60,7 +61,7 @@ def usd(n: Decimal | None) -> str:
 
 def reconcile(schedule: list[Loc], application_locs: list[Loc], application: list[Stated],
               schedule_stated: list[Stated], tolerance: Decimal = Decimal(1),
-              other_stated: list[Stated] = ()) -> dict:
+              other_stated: list[Stated] = (), unread_totals: list[tuple[str, str]] = ()) -> dict:
     issues: list[dict] = []
 
     def issue(kind, title, detail, refs, impact=None):
@@ -76,11 +77,15 @@ def reconcile(schedule: list[Loc], application_locs: list[Loc], application: lis
                           **{p: None if v is None else str(v) for p, v in present.items()},
                           "calculated": str(subtotal),
                           "stated_total": None if loc.stated_total is None else str(loc.stated_total),
-                          "refs": loc.refs, "missing": missing})
+                          "refs": loc.refs, "missing": missing, "unread": loc.unread})
         total += subtotal
-        if missing:
+        for p, text in loc.unread.items():
+            issue("unread_value", f"Location {loc.no}: value could not be read",
+                  f'The {PART_NAMES.get(p, "total")} value says "{text}". It counts as zero until a person corrects it.', [loc.refs.get(p)])
+        blank = [p for p in missing if p not in loc.unread]
+        if blank:
             issue("missing_valuation", f"Location {loc.no}: value missing",
-                  f"No {' or '.join(PART_NAMES[p] for p in missing)} value is given for {loc.address or loc.no}.",
+                  f"No {' or '.join(PART_NAMES[p] for p in blank)} value is given for {loc.address or loc.no}.",
                   list(loc.refs.values())[:3])
         if loc.stated_total is not None and not missing and abs(loc.stated_total - subtotal) > tolerance:
             issue("location_total", f"Location {loc.no}: row does not add up",
@@ -128,7 +133,9 @@ def reconcile(schedule: list[Loc], application_locs: list[Loc], application: lis
     app_tiv = application[0].amount if application else None
     sched_tiv = schedule_stated[0].amount if schedule_stated else None
     calculated = total if schedule else None
-    if app_tiv is None:
+    for ref, text in unread_totals:
+        issue("unread_value", "A stated TIV could not be read", f'It says "{text}".', [ref])
+    if app_tiv is None and not unread_totals:
         issue("missing_total", "The application does not state a TIV",
               "There is nothing to compare the schedule against.", [])
     value_refs = [r for loc in schedule for p in PARTS if (r := loc.refs.get(p))]

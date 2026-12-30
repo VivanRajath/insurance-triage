@@ -34,8 +34,9 @@ class Fact:
     refs: list = field(default_factory=list)
     confidence: float = 0.0
     verified: bool = False
-    state: str = "known"  # known | missing | unclear | unassessed
+    state: str = "known"  # known | missing | unread | unclear | unassessed
     note: str = ""
+    unread: str = ""  # a known fact, but part of what it rests on could not be read
 
 
 OPS = {
@@ -65,15 +66,19 @@ def evaluate(rules: list, facts: dict, settings: dict) -> list[dict]:
             fact = known.get(lead.fact, Fact(state="missing"))
             name = f"{criterion} – {subject}" if subject else criterion
 
-            def add(rule, colour_key, explanation, exception=False, action=""):
+            def add(rule, colour_key, explanation, exception=False, action="", unread=False):
                 out.append({"category": lead.category, "criterion": name, "colour": colours[colour_key],
-                            "is_exception": exception, "explanation": explanation,
+                            "is_exception": exception, "unread": unread, "explanation": explanation,
                             "rule_code": rule.code if rule else "", "rule_page": rule.page if rule else None,
                             "rule_text": rule.text if rule else "", "evidence": fact.refs,
                             "recommended_action": action or (rule.action if rule else "")})
 
             if fact.state == "unassessed":
                 add(None, "unverified", f"Not assessed: {fact.note}", action="Re-run the assessment or review by hand.")
+                continue
+            if fact.state == "unread" or fact.unread:
+                add(lead, "missing", fact.unread or fact.note, action="Correct the value from the document, then run a new assessment.", unread=True)
+            if fact.state == "unread":
                 continue
             if fact.state == "missing":
                 add(lead, "missing", fact.note or "The documents do not give this information.",
@@ -92,7 +97,7 @@ def evaluate(rules: list, facts: dict, settings: dict) -> list[dict]:
                 add(r, r.outcome, f"{r.title}.{note}{weak}", True)
             for r in info:
                 add(r, "missing", f"{r.title}.{note}")
-            if bad or info:
+            if bad or info or fact.unread:
                 continue
             good = next((r for r in hits if r.outcome == "eligible"), None)
             if not good:

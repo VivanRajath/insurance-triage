@@ -1,4 +1,8 @@
 """Other ways around the same controls, found while fixing the gaps in test_zz_review_gaps.py."""
+import pytest
+
+from app.documents.evidence import read_money, read_year
+from scripts import generate_samples as g
 from tests.test_zz_review_gaps import exceptions, scenario, send, workbook  # noqa: F401
 
 WHY = "Checked against the documents"
@@ -36,3 +40,63 @@ def test_correcting_values_and_running_again_cannot_lower_authority(flow):
     d = flow.wait(d["id"])
     assert float(d["tiv"]["schedule_calculated_tiv"]) == 9_000_000
     assert flow.decide(d, "underwriter", "quote").status_code == 403
+
+
+@pytest.mark.parametrize("written,value", [
+    ("$5,000,000 per occurrence", 5_000_000), ("$1M each occurrence", 1_000_000), ("5 million CSL", 5_000_000), ("$1,000,000 / $2,000,000", None),
+    ("$2,000,000 for 2 locations", None), ("see note 5", None), ("Included", None), ("5 to 6", None)])
+def test_amounts_with_words(written, value):
+    assert read_money(written) == value
+
+
+def test_oldest_year_wins():
+    written = ("1974 (renovated 2015)", "2015, original 1974", "c. 1974", "1998", "the seventies", "19745")
+    assert [read_year(x) for x in written] == [1974, 1974, 1974, 1998, None, None]
+
+
+@pytest.mark.parametrize("column,text", [(6, "the seventies"), (8, "to be advised")])
+def test_text_that_cannot_be_read_blocks_quote_and_decline_but_not_refer(flow, column, text):
+    s = scenario()
+    s["locs"][1] = (*s["locs"][1][:column], text, *s["locs"][1][column + 1:])
+    book = workbook(s["name"], [[0 if x == text and column == 8 else x for x in r] for r in s["locs"]])[0]
+    if column == 8:  # the helper adds the columns up, so put the words in afterwards
+        import io
+        from openpyxl import load_workbook
+        wb = load_workbook(io.BytesIO(book))
+        wb.active.cell(row=6, column=9, value=text)
+        buf = io.BytesIO()
+        wb.save(buf)
+        book = buf.getvalue()
+    d = send(flow, s, book)
+    f = next(f for f in d["findings"] if f["unread"])
+    assert f["colour"] == "YELLOW" and text in f["explanation"] and "do not give" not in f["explanation"]
+    verify_at(flow, d, "underwriter", 1_000_000)
+    for outcome in ("quote", "decline"):
+        r = flow.decide(d, "underwriter", outcome)
+        assert r.status_code == 403 and "Could not be read" in r.json()["detail"]
+    assert flow.c["underwriter"].post(f"/api/findings/{f['id']}/override", json={"colour": "GREEN", "reason": WHY}).status_code == 409
+    assert flow.decide(d, "underwriter", "refer").status_code == 201
+
+
+def test_correcting_an_unread_year_clears_the_block(flow):
+    s = scenario()
+    s["locs"][1] = (*s["locs"][1][:6], "nineties", *s["locs"][1][7:])
+    d = send(flow, s)
+    f = next(f for f in d["fields"] if f["value"] == "nineties")
+    assert flow.c["assistant"].post(f"/api/fields/{f['id']}/correct", json={"value": "1995", "reason": WHY}).status_code == 200
+    assert flow.c["assistant"].post(f"/api/submissions/{d['id']}/assess").status_code == 200
+    d = flow.wait(d["id"])
+    assert not [f for f in d["findings"] if f["unread"]] and flow.decide(d, "underwriter", "quote").status_code == 201
+
+
+def test_unread_claim_amount_blocks_and_does_not_hide_a_large_claim(flow, monkeypatch):
+    usd = g.usd
+    monkeypatch.setattr(g, "usd", lambda n: "pending" if n == 777 else usd(n))
+    s = scenario()
+    s["claims"] = [("BO-1", "2024-03-14", "Property", "Water damage", "Open", 777, 0)]
+    d = send(flow, s)
+    assert any(f["unread"] and "pending" in f["explanation"] for f in d["findings"])
+    assert flow.decide(d, "underwriter", "quote").status_code == 403
+    s["claims"].append(("BO-2", "2024-05-01", "Property", "Fire", "Closed", 400_000, 0))
+    d = send(flow, s)
+    assert "CLM-104" in exceptions(d) and any(f["unread"] for f in d["findings"])

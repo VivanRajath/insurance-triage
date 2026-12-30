@@ -65,7 +65,9 @@ def options_for(db: Session, sub: Submission, user: User) -> dict:
     stale = a and needs_reassessment(db, sub, a)
     return decision_options(rank=user.role.authority_rank, user_id=user.id, tiv=authority["basis"],
                             tiv_verified=authority["tiv"]["verified"], authority_reason=authority["reason"], mandatory_referral=sub.mandatory_referral, prior=prior,
-                            assessed=bool(a and a.status in ("complete", "partial") and not running and not stale))
+                            assessed=bool(a and a.status in ("complete", "partial") and not running and not stale),
+                            unread=list(db.scalars(select(Finding.criterion).where(
+                                Finding.assessment_id == a.id, Finding.unread).order_by(Finding.id))) if a else [])
 
 
 def needs_reassessment(db: Session, sub: Submission, a: Assessment) -> bool:

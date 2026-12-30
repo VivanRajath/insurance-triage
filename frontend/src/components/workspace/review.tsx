@@ -102,14 +102,14 @@ export function Assessment({ d, open, reload, editable, focus }: PaneProps & { f
       <ul className="divide-y bg-card">{list.map((f) => (
         <li key={f.id} id={`finding-${f.id}`} className={cn("scroll-mt-4 px-5 py-3 text-sm", focus === f.id && "bg-[#eef4fd]")}>
           <div className="flex items-start gap-3"><ColourTag colour={colourOf(f)} />
-            <div className="min-w-0 flex-1 space-y-1"><p className="font-semibold">{f.criterion}{f.is_exception && <span className="ml-2 text-xs font-semibold text-[#8f1d16]">Referral required</span>}</p>
+            <div className="min-w-0 flex-1 space-y-1"><p className="font-semibold">{f.criterion}{f.is_exception && <span className="ml-2 text-xs font-semibold text-[#8f1d16]">Referral required</span>}{f.unread && <span className="ml-2 text-xs font-semibold text-[#6f4e00]">Could not be read. Correct it before deciding</span>}</p>
               <p className="max-w-[75ch]">{f.explanation}</p>
               {f.rule_code && <p className="text-xs text-muted-foreground" title={f.rule_text}>Rule {f.rule_code}{f.rule_page ? `, guide v${d.assessment?.guide_version} page ${f.rule_page}` : ""}: {f.rule_text}</p>}
               {f.recommended_action && <p className="text-xs"><b className="font-semibold">Action:</b> {f.recommended_action}</p>}
               {f.override && <p className="rounded bg-muted px-2 py-1 text-xs">{f.override.by} changed this from {COLOURS[f.colour].label.toLowerCase()} on {when(f.override.at)}: {f.override.reason}</p>}
               <div className="flex flex-wrap gap-x-3 gap-y-0.5">{f.evidence.slice(0, 5).map((r) => <SourceLink key={r} refId={r} sources={d.sources} docs={d.documents} onOpen={() => open(f.evidence.length > 1 ? [r, ...f.evidence] : r)} />)}
                 <span className="text-xs text-muted-foreground">{CATEGORY[f.category] ?? words(f.category)}, from {originName(f.origin)}</span></div></div>
-            {can && !f.is_exception && <Button variant="ghost" size="sm" onClick={() => { setEdit(f); setColour(colourOf(f)); }}>Override</Button>}
+            {can && !f.is_exception && !f.unread && <Button variant="ghost" size="sm" onClick={() => { setEdit(f); setColour(colourOf(f)); }}>Override</Button>}
           </div></li>))}</ul>
       {!list.length && <Panel><p className="text-sm text-muted-foreground">No criteria to show.</p></Panel>}
       <ReasonDialog open={!!edit} onClose={() => setEdit(null)} title={`Override: ${edit?.criterion ?? ""}`} action="Save override" disabled={!!edit && colour === colourOf(edit)}

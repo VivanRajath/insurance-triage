@@ -58,13 +58,13 @@ export type FieldRow = {
   verification: string; note: string; ref: string | null; document: string; document_id: number;
 };
 export type Finding = {
-  id: number; origin: string; category: string; criterion: string; colour: Colour; is_exception: boolean; explanation: string; rule_code: string;
+  id: number; origin: string; category: string; criterion: string; colour: Colour; is_exception: boolean; unread: boolean; explanation: string; rule_code: string;
   rule_page: number | null; rule_text: string; evidence: string[]; recommended_action: string;
   override: { colour: Colour; reason: string; by: string; at: string } | null;
 };
 export type Breakdown = {
   doc: string; location_no: string; address: string; building_value: string | null; contents_value: string | null; business_income_value: string | null;
-  calculated: string; stated_total: string | null; refs: Record<string, string>; missing: string[];
+  calculated: string; stated_total: string | null; refs: Record<string, string>; missing: string[]; unread?: Record<string, string>;
 };
 export type Tiv = {
   id?: number; state: string; verified: boolean; verified_amount: string | null; required_role: string | null; authority_reason: string; application_tiv: string | null;

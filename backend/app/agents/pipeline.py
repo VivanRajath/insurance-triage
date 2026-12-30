@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit
 from ..db import SessionLocal
-from ..documents.evidence import check, to_money, valid_refs
+from ..documents.evidence import check, read_money, read_year, valid_refs
 from ..documents.parse import agent_chunks
 from ..models import (AgentExecution, Assessment, Claim, ClarificationRequest, ClarificationRevision, Document,
                       ExtractedField, Finding, HumanReview, Location, PropertySchedule, Recommendation,
@@ -71,11 +71,6 @@ def run(assessment_id: int, gateway: LyzrGateway | None = None) -> None:
 
 def field_key(name: str) -> str:
     return re.sub(r"[^a-z]+", "_", name.lower()).strip("_")
-
-
-def year(text: str) -> int | None:
-    m = re.fullmatch(r"\s*((?:18|19|20)\d\d)\s*", text or "")
-    return int(m[1]) if m else None
 
 
 class Pipeline:
@@ -262,14 +257,14 @@ class Pipeline:
                 row = Location(
                     assessment_id=self.a.id, document_id=self.docs[label].id, location_no=no,
                     address=text.get("address", ""), state=text.get("state", "")[:40],
-                    construction=text.get("construction", "")[:120], year_built=year(text.get("year_built", "")),
-                    building_value=to_money(text.get("building_value")), contents_value=to_money(text.get("contents_value")),
-                    business_income_value=to_money(text.get("business_income_value")),
-                    stated_total=to_money(text.get("stated_total")), refs=refs)
+                    construction=text.get("construction", "")[:120], year_built=read_year(text.get("year_built", "")),
+                    building_value=read_money(text.get("building_value")), contents_value=read_money(text.get("contents_value")),
+                    business_income_value=read_money(text.get("business_income_value")),
+                    stated_total=read_money(text.get("stated_total")), refs=refs)
                 self.locations.append(row)
             else:
-                paid, reserved = to_money(text.get("paid")), to_money(text.get("reserved"))
-                incurred = to_money(text.get("incurred"))
+                paid, reserved = read_money(text.get("paid")), read_money(text.get("reserved"))
+                incurred = read_money(text.get("incurred"))
                 if incurred is None and paid is not None and reserved is not None:
                     incurred = paid + reserved
                 row = Claim(assessment_id=self.a.id, document_id=self.docs[label].id, claim_no=no,
@@ -337,22 +332,25 @@ class Pipeline:
             return tiv_engine.Loc(
                 doc=self.label_of(row), no=row.location_no, address=row.address,
                 values={p: getattr(row, p) for p in tiv_engine.PARTS}, stated_total=row.stated_total, refs=row.refs,
-                unverified=[k for k, f in g.items() if k in MONEY_COLUMNS and not self.ok(f)])
+                unverified=[k for k, f in g.items() if k in MONEY_COLUMNS and not self.ok(f)],
+                unread={k: g[k].value for k in MONEY_COLUMNS if k in g and getattr(row, k) is None})
 
         def stated(keep):
             return [tiv_engine.Stated(amount, self.ref_of(f), self.label_of(f), self.ok(f)) for f in self.fields
                     if f.entity == "business" and f.name == "total_insured_value"
-                    and keep(self.types.get(self.label_of(f))) and (amount := to_money(f.value)) is not None]
+                    and keep(self.types.get(self.label_of(f))) and (amount := read_money(f.value)) is not None]
+        unread = [(self.ref_of(f), f.value) for f in self.fields
+                  if f.entity == "business" and f.name == "total_insured_value" and f.value and read_money(f.value) is None]
         self.tiv = tiv_engine.reconcile(
             [loc(x) for x in self.schedule_locations], [loc(x) for x in self.app_locations],
             stated(lambda t: t == "application"), stated(lambda t: t == "property_schedule"),
             Decimal(str(self.settings["tiv_tolerance"])),
-            stated(lambda t: t not in ("application", "property_schedule")))
+            stated(lambda t: t not in ("application", "property_schedule")), unread)
         for label in sorted({self.label_of(x) for x in self.schedule_locations}):
             rows = [b for b in self.tiv["breakdown"] if b["doc"] == label]
             total = next((f for f in self.fields if f.name == "total_insured_value" and self.label_of(f) == label), None)
             self.db.add(PropertySchedule(assessment_id=self.a.id, document_id=self.docs[label].id, location_count=len(rows),
-                                         stated_total=to_money(total.value) if total else None,
+                                         stated_total=read_money(total.value) if total else None,
                                          calculated_total=sum((Decimal(b["calculated"]) for b in rows), Decimal(0))))
 
     def apply_tiv(self, res: AgentResult):
@@ -433,9 +431,11 @@ class Pipeline:
     # ---------- 4. appetite ----------
     def money_fact(self, name: str) -> Fact:
         f = self.best(name)
-        amount = to_money(f.value) if f else None
-        if amount is None:
+        if not f:
             return Fact(state="missing", note="The application does not state this limit.")
+        amount = read_money(f.value)
+        if amount is None:
+            return Fact(state="unread", refs=[self.ref_of(f)], note=f'The document says "{f.value}", which could not be read as one amount.')
         return Fact(float(amount), [self.ref_of(f)], float(f.confidence), self.ok(f), note=f"Requested: {tiv_engine.usd(amount)}.")
 
     def claim_facts(self) -> dict[str, Fact]:
@@ -462,12 +462,18 @@ class Pipeline:
         fields = [f for c in rows for f in self.raw[id(c)].values()]
         sure, conf = all(self.ok(f) for f in fields), min(float(f.confidence) for f in fields)
         count = Fact(len(rows), refs, conf, sure, note=f"{len(rows)} claim(s) found.")
-        if any(c.incurred is None for c in rows):
+        unread = [f'{c.claim_no} says "{g[k].value}"' for c in rows if c.incurred is None and (g := self.raw[id(c)])
+                  for k in ("incurred", "paid", "reserved") if k in g and read_money(g[k].value) is None]
+        unread = f"A claim amount could not be read: {'; '.join(unread)}." if unread else ""
+        known = [c for c in rows if c.incurred is not None]
+        if unread and not known:
+            top = Fact(state="unread", refs=refs, note=unread)
+        elif len(known) < len(rows) and not unread:
             top = Fact(state="missing", refs=refs, note="At least one claim has no incurred amount.")
         else:
-            big = max(rows, key=lambda c: c.incurred)
+            big = max(known, key=lambda c: c.incurred)
             top = Fact(float(big.incurred), [big.refs.get("incurred") or refs[0]], conf, sure,
-                       note=f"Largest: {big.claim_no}, {tiv_engine.usd(big.incurred)}.")
+                       note=f"Largest: {big.claim_no}, {tiv_engine.usd(big.incurred)}.", unread=unread)
         return {"claims_count": count, "largest_claim": top}
 
     def apply_appetite(self, res: AgentResult):
@@ -519,14 +525,19 @@ class Pipeline:
             built = g.get("year_built")
             value = next((Decimal(b["calculated"]) for b in self.tiv["breakdown"]
                           if b["doc"] == self.label_of(loc) and b["location_no"] == loc.location_no), None)
+            unread = [k for k in tiv_engine.PARTS if k in g and g[k].value and getattr(loc, k) is None]
             complete = all(getattr(loc, p) is not None for p in tiv_engine.PARTS)
             facts[("location", f"Location {loc.location_no}")] = {
                 "state": state,
                 "construction": from_agent("construction", m.construction_code if m else "", "unclear"),
                 "sprinklered": from_agent("sprinklered", m.sprinklered if m else "", "not_stated"),
                 "year_built": Fact(loc.year_built, [loc.refs.get("year_built", "")], float(built.confidence), self.ok(built),
-                                   note=f"Built in {loc.year_built}.") if loc.year_built else Fact(state="missing"),
-                "location_tiv": Fact(float(value), [r for p in tiv_engine.PARTS if (r := loc.refs.get(p))], 1,
+                                   note=f"Built in {loc.year_built}." + ("" if built.value.strip() == str(loc.year_built) else f' The document says "{built.value}".'))
+                if loc.year_built else Fact(state="unread", refs=[loc.refs.get("year_built", "")],
+                                            note=f'The document says "{built.value}", which could not be read as a year.') if built and built.value
+                else Fact(state="missing"),
+                "location_tiv": Fact(state="unread", refs=[loc.refs.get(k, "") for k in unread], note="Could not be read as an amount: "
+                                     + ", ".join(f'"{g[k].value}"' for k in unread) + ".") if unread else Fact(float(value), [r for p in tiv_engine.PARTS if (r := loc.refs.get(p))], 1,
                                      complete and all(self.ok(f) for k, f in g.items() if k in tiv_engine.PARTS),
                                      note=f"Location value {tiv_engine.usd(value)}.") if value else Fact(state="missing")}
         if not self.main_locations:

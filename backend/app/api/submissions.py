@@ -208,6 +208,8 @@ def override(fid: int, body: Override, db: Session = Depends(get_db), user: User
     sub = open_sub(db, db.get(Assessment, f.assessment_id).submission_id)
     if f.assessment_id != sub.current_assessment_id:
         raise HTTPException(409, "This finding belongs to an earlier assessment")
+    if f.unread:
+        raise HTTPException(409, "This value could not be read. Correct it, then run a new assessment.")
     if f.is_exception:
         raise HTTPException(409, "An appetite exception cannot be overridden. It must be referred.")
     db.add(HumanReview(submission_id=sub.id, assessment_id=f.assessment_id, user_id=user.id, kind="finding_override", target_id=fid,
