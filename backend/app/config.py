@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     lyzr_api_key: str = ""
     lyzr_agent_api_url: str = LYZR_PROD_URL
-    lyzr_model: str = "openai/gpt-4.1"
+    lyzr_model: str = "openai/gpt-5.2"
     lyzr_llm_credential_id: str = "lyzr_openai"
     lyzr_timeout_seconds: int = 180
     lyzr_max_attempts: int = 3

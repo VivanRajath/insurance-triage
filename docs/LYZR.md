@@ -13,7 +13,7 @@ The six agents register themselves on first use and then appear in Lyzr Studio. 
 
 | Variable | Default |
 |---|---|
-| `LYZR_MODEL` | `openai/gpt-4.1` |
+| `LYZR_MODEL` | `openai/gpt-5.2` |
 | `LYZR_LLM_CREDENTIAL_ID` | `lyzr_openai`. Must match the provider, for example `lyzr_anthropic` |
 | `LYZR_TIMEOUT_SECONDS` | 180 |
 | `LYZR_MAX_ATTEMPTS` | 3 |
@@ -36,6 +36,10 @@ reply  = agent.run(message, session_id=..., user_id=...)
 - With `response_model` set, `run()` returns only the parsed object. We fetch the agent without it, so the exact reply can be stored.
 - `Studio()` takes about three seconds to build, so one is shared per process.
 - An invalid key gives HTTP 403 and an `APIError`, not an `AuthenticationError`.
+
+## Choice of model
+
+OpenAI [switches off GPT-4.1 on 14 January 2027](https://developers.openai.com/api/docs/deprecations). SDK 0.1.13 only accepts models on its own list, and that list does not include the suggested replacement, `gpt-6-luna`. The default is therefore `openai/gpt-5.2`. The fallback is `openai/gpt-5.1`, which ends on 1 April 2027. The live sample runs of 30 December 2026 used GPT-4.1.
 
 ## Failures
 
