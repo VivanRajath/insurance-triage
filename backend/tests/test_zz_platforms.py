@@ -100,3 +100,25 @@ def test_missing_package_says_what_to_do(database, monkeypatch):
     monkeypatch.setitem(sys.modules, "anthropic", None)
     r = ask(None)
     assert r.status == "failed" and "requirements-platforms.txt" in r.error and len(r.attempts) == 1
+
+
+def test_lyzr_calls_take_turns(flow, stub):
+    import threading
+    import time
+
+    from tests.stub_lyzr import ANSWERS
+    now, most, lock = [0], [0], threading.Lock()
+
+    def slow(key):
+        def answer(m):
+            with lock:
+                now[0] += 1
+                most[0] = max(most[0], now[0])
+            time.sleep(0.05)
+            with lock:
+                now[0] -= 1
+            return ANSWERS[key](m)
+        return answer
+    stub.override.update({k: slow(k) for k in ANSWERS})
+    assert flow.submit("1")["assessment"]["status"] == "complete"
+    assert most[0] == 1

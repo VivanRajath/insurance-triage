@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     lyzr_llm_credential_id: str = "lyzr_openai"
     lyzr_timeout_seconds: int = 180  # this and the next one apply to every platform
     lyzr_max_attempts: int = 3
+    lyzr_parallel_calls: int = 1  # Lyzr can refuse simultaneous calls with "402: Credits exhausted"; see docs/LYZR.md
 
     openai_api_key: str = ""
     openai_model: str = "gpt-6.2-sol"

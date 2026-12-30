@@ -17,6 +17,7 @@ The six agents register themselves on first use and then appear in Lyzr Studio. 
 | `LYZR_LLM_CREDENTIAL_ID` | `lyzr_openai`. Must match the provider, for example `lyzr_anthropic` |
 | `LYZR_TIMEOUT_SECONDS` | 180 |
 | `LYZR_MAX_ATTEMPTS` | 3 |
+| `LYZR_PARALLEL_CALLS` | 1 |
 
 ## SDK calls used
 
@@ -40,6 +41,10 @@ reply  = agent.run(message, session_id=..., user_id=...)
 ## Choice of model
 
 OpenAI [switches off GPT-4.1 on 14 January 2027](https://developers.openai.com/api/docs/deprecations). SDK 0.1.13 only accepts models on its own list, and that list does not include the suggested replacement, `gpt-6-luna`. The default is therefore `openai/gpt-5.2`. The fallback is `openai/gpt-5.1`, which ends on 1 April 2027. The live sample runs of 30 December 2026 used GPT-4.1.
+
+## One call at a time
+
+Lyzr can answer simultaneous calls with `402: Credits exhausted` while the account still works. On 31 December 2026, three small calls made one after another succeeded, then of two made together one succeeded and one got the 402. In two full assessments that sent four at once, most calls failed the same way and the summary, which runs alone, succeeded. Calls to Lyzr therefore take turns, across all assessments in the process. The cause inside Lyzr is not known.
 
 ## Failures
 

@@ -59,6 +59,13 @@ class Lyzr:
     def __init__(self, cfg: Settings):
         self.cfg, self.key, self.model, self.live, self.stale = cfg, cfg.lyzr_api_key, cfg.lyzr_model, cfg.lyzr_is_live, False
         self.agent_id = ""
+        self.slots = self._slots_for(cfg.lyzr_parallel_calls)
+
+    @staticmethod
+    @lru_cache
+    def _slots_for(n: int) -> threading.Semaphore:
+        """Shared by every assessment in this process, so two submissions at once also take turns."""
+        return threading.Semaphore(max(1, n))
 
     @staticmethod
     @lru_cache(maxsize=2)

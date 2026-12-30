@@ -2,6 +2,7 @@
 import logging
 import time
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ValidationError
@@ -66,6 +67,10 @@ class AgentGateway:
         if not platform.key:
             res.status, res.error = "not_configured", f"{platform.key_name} is not set, so this agent did not run."
             return res
+        with getattr(platform, "slots", None) or nullcontext():  # waiting for a turn is not counted as run time
+            return self._attempts(platform, d, message, res)
+
+    def _attempts(self, platform, d: AgentDef, message: str, res: AgentResult) -> AgentResult:
         started, prompt = time.monotonic(), message
         for attempt in range(1, self.cfg.lyzr_max_attempts + 1):
             t0, retry, wait = time.monotonic(), False, 0.0
