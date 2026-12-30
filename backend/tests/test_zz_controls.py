@@ -1,7 +1,9 @@
 """Other ways around the same controls, found while fixing the gaps in test_zz_review_gaps.py."""
+from datetime import date
+
 import pytest
 
-from app.documents.evidence import read_money, read_year
+from app.documents.evidence import read_date, read_money, read_year
 from scripts import generate_samples as g
 from tests.test_zz_review_gaps import exceptions, scenario, send, workbook  # noqa: F401
 
@@ -100,3 +102,25 @@ def test_unread_claim_amount_blocks_and_does_not_hide_a_large_claim(flow, monkey
     s["claims"].append(("BO-2", "2024-05-01", "Property", "Fire", "Closed", 400_000, 0))
     d = send(flow, s)
     assert "CLM-104" in exceptions(d) and any(f["unread"] for f in d["findings"])
+
+
+@pytest.mark.parametrize("written,value", [
+    ("2012-03-14", date(2012, 3, 14)), ("2012-03-14 00:00:00", date(2012, 3, 14)), ("03/14/2012", date(2012, 3, 14)), ("3/4/12", date(2012, 3, 4)),
+    ("03-14-2012", date(2012, 3, 14)), ("March 14, 2012", date(2012, 3, 14)), ("Mar. 14, 2012", date(2012, 3, 14)), ("14 March 2012", date(2012, 3, 14)),
+    ("March 2012", date(2012, 3, 31)), ("2012", date(2012, 12, 31)), ("last spring", None), ("13/14/2012", None), ("", None)])
+def test_dates(written, value):
+    assert read_date(written) == value
+
+
+def test_claim_with_an_unread_date_is_counted_and_said_so(flow):
+    s = scenario()
+    s["claims"] = [("BO-1", "03/14/2012", "Property", "Water damage", "Closed", 5_000, 0), ("BO-2", "14.March?", "Property", "Fire", "Closed", 5_000, 0)]
+    f = next(f for f in send(flow, s)["findings"] if f["criterion"] == "Claim count (five years)")
+    assert "1 claim(s) in the last five years" in f["explanation"] and 'BO-2 ("14.March?")' in f["explanation"]
+
+
+def test_us_effective_date_sets_priority(flow):
+    from datetime import timedelta
+    soon = (date.today() + timedelta(days=10)).strftime("%m/%d/%Y")
+    d = send(flow, {**scenario(), "effective": soon})
+    assert any("Cover is due to start" in r for r in d["assessment"]["priority_reasons"])

@@ -1,5 +1,7 @@
-"""Checks that a value an agent reported is really present where the agent says it is, and reads numbers."""
+"""Checks that a value an agent reported is really present where the agent says it is, and reads numbers and dates."""
 import re
+from calendar import monthrange
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 NOT_FOUND = {"", "NOT_FOUND", "N/A", "NONE", "UNKNOWN"}
@@ -39,6 +41,27 @@ def read_money(text) -> Decimal | None:
 def read_year(text: str) -> int | None:
     """The oldest year in the text: "1974 (renovated 2015)" is a 1974 building."""
     return min((int(y) for y in re.findall(r"(?<!\d)((?:1[789]|20)\d\d)(?!\d)", text or "")), default=None)
+
+
+DAY_FORMATS = ("%Y-%m-%d", "%m-%d-%Y", "%m-%d-%y", "%B %d %Y", "%b %d %Y", "%d %B %Y", "%d %b %Y", "%d-%b-%Y", "%d-%b-%y")
+
+
+def read_date(text: str) -> date | None:
+    """ISO, US (month first) and written dates. "March 2012" and "2012" give the last day, so a claim is never dropped early."""
+    s = re.sub(r"[ T]+\d{1,2}:\d\d(:\d\d(\.\d+)?)?$", "", " ".join((text or "").split()))  # Excel adds a time
+    s = s.replace("/", "-") if re.fullmatch(r"[\d/-]+", s) else re.sub(r"[.,]", "", s)
+    for fmt in DAY_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    for fmt in ("%B %Y", "%b %Y", "%m-%Y"):
+        try:
+            d = datetime.strptime(s, fmt)
+            return date(d.year, d.month, monthrange(d.year, d.month)[1])
+        except ValueError:
+            pass
+    return date(int(s), 12, 31) if re.fullmatch(r"(19|20)\d\d", s) else None
 
 
 def _norm(text: str) -> str:

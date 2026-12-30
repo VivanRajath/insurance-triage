@@ -12,7 +12,7 @@ import logging
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit
 from ..db import SessionLocal
-from ..documents.evidence import check, read_money, read_year, valid_refs
+from ..documents.evidence import check, read_date, read_money, read_year, valid_refs
 from ..documents.parse import agent_chunks
 from ..models import (AgentExecution, Assessment, Claim, ClarificationRequest, ClarificationRevision, Document,
                       ExtractedField, Finding, HumanReview, Location, PropertySchedule, Recommendation,
@@ -445,12 +445,16 @@ class Pipeline:
             return {"claims_count": gone, "largest_claim": gone}
         cutoff = self.sub.received_at.date() - timedelta(days=5 * 365 + 1)
 
-        def recent(c):
-            try:
-                return date.fromisoformat(c.date_of_loss) >= cutoff
-            except ValueError:
-                return True  # unclear dates count, so nothing is hidden
-        rows = [c for c in self.claims if self.label_of(c) in history and recent(c)]
+        listed = [c for c in self.claims if self.label_of(c) in history]
+        lost = {id(c): read_date(c.date_of_loss) for c in listed}
+        rows = [c for c in listed if lost[id(c)] is None or lost[id(c)] >= cutoff]  # an unread date counts, so nothing is hidden
+        undated = [f'{c.claim_no} ("{c.date_of_loss or "blank"}")' for c in listed if lost[id(c)] is None]
+        undated = f" The date of loss could not be read for {', '.join(undated)}, so it is counted as recent." if undated else ""
+        if listed and not rows:
+            f = Fact(0, [r for c in listed if (r := c.refs.get("date_of_loss"))], 1,
+                     all(self.ok(self.raw[id(c)]["date_of_loss"]) for c in listed),
+                     note=f"All {len(listed)} claim(s) listed are more than five years old.")
+            return {"claims_count": f, "largest_claim": f}
         if not rows:
             none = self.best("no_claims_statement", ("loss_history",))
             if not none:
@@ -461,7 +465,7 @@ class Pipeline:
         refs = [next((r for r in c.refs.values() if r), "") for c in rows]
         fields = [f for c in rows for f in self.raw[id(c)].values()]
         sure, conf = all(self.ok(f) for f in fields), min(float(f.confidence) for f in fields)
-        count = Fact(len(rows), refs, conf, sure, note=f"{len(rows)} claim(s) found.")
+        count = Fact(len(rows), refs, conf, sure, note=f"{len(rows)} claim(s) in the last five years.{undated}")
         unread = [f'{c.claim_no} says "{g[k].value}"' for c in rows if c.incurred is None and (g := self.raw[id(c)])
                   for k in ("incurred", "paid", "reserved") if k in g and read_money(g[k].value) is None]
         unread = f"A claim amount could not be read: {'; '.join(unread)}." if unread else ""
@@ -473,7 +477,7 @@ class Pipeline:
         else:
             big = max(known, key=lambda c: c.incurred)
             top = Fact(float(big.incurred), [big.refs.get("incurred") or refs[0]], conf, sure,
-                       note=f"Largest: {big.claim_no}, {tiv_engine.usd(big.incurred)}.", unread=unread)
+                       note=f"Largest: {big.claim_no}, {tiv_engine.usd(big.incurred)}.{undated}", unread=unread)
         return {"claims_count": count, "largest_claim": top}
 
     def apply_appetite(self, res: AgentResult):
@@ -654,10 +658,10 @@ class Pipeline:
                 score += points
                 reasons.append(text)
         eff = self.best("effective_date")
-        try:
-            days = (date.fromisoformat(eff.value) - now().date()).days if eff else 999
-        except ValueError:
-            days = 999
+        starts = read_date(eff.value) if eff else None
+        days = (starts - now().date()).days if starts else 999
+        if eff and not starts:
+            reasons.append(f'The start date says "{eff.value[:60]}", which could not be read as a date')
         if days <= 30:
             score += 2
             reasons.append(f"Cover is due to start in {max(days, 0)} days")
