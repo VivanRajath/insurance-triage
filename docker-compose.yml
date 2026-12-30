@@ -1,0 +1,17 @@
+# docker compose up --build   (needs backend/.env, see backend/.env.example)
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_USER: tarnfield, POSTGRES_PASSWORD: local-only, POSTGRES_DB: tarnfield }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tarnfield"], interval: 3s, retries: 20 }
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: backend/.env
+    environment: { DATABASE_URL: "postgresql://tarnfield:local-only@db:5432/tarnfield" }
+    depends_on: { db: { condition: service_healthy } }
+  frontend:
+    build: { context: frontend, args: { BACKEND_URL: "http://backend:8000" } }
+    ports: ["3000:3000"]
+    depends_on: [backend]
+volumes: { db: {} }
