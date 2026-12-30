@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-6.2-sol"
     google_api_key: str = ""
-    google_model: str = "gemini-3.8-flash"
+    google_model: str = "gemini-3.5-flash-lite"
     anthropic_api_key: str = ""
     claude_model: str = "claude-opus-5-6"
     # Test addresses only. Anything other than the platform's own address is labelled as not live.

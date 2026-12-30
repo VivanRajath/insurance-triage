@@ -153,6 +153,13 @@ class OpenAIAgents:
             raise failed(exc) from exc
 
 
+def without_extra_keys_rule(schema):
+    """Gemini rejects additionalProperties in a schema. gateway.py still refuses replies with extra keys."""
+    if isinstance(schema, dict):
+        return {k: without_extra_keys_rule(v) for k, v in schema.items() if k != "additionalProperties"}
+    return [without_extra_keys_rule(v) for v in schema] if isinstance(schema, list) else schema
+
+
 class GoogleADK:
     """Google Agent Development Kit (google-adk) with Gemini."""
     label, key_name = "Google ADK", "GOOGLE_API_KEY"
@@ -172,7 +179,7 @@ class GoogleADK:
         async def go():
             text = system_prompt(d)
             agent = LlmAgent(
-                name=f"tarnfield_{d.key}", output_schema=d.output,
+                name=f"tarnfield_{d.key}", output_schema=without_extra_keys_rule(d.output.model_json_schema()),
                 instruction=lambda _: text,  # as a function, so ADK does not treat {braces} in it as variables
                 model=Gemini(model=self.model, base_url=self.url, client_kwargs={"api_key": self.key, "vertexai": False}),
                 generate_content_config=types.GenerateContentConfig(temperature=0.0))

@@ -32,6 +32,8 @@ class PlatformStub:
                     msg = msg if isinstance(msg, str) else msg[0]["content"]
                     msg = msg if isinstance(msg, str) else msg[0]["text"]
                 elif "generateContent" in self.path:
+                    if "additional_properties" in str(body) or "additionalProperties" in str(body):  # as the real service does
+                        return self.send(400, {"error": {"code": 400, "message": 'Unknown name "additional_properties"', "status": "INVALID_ARGUMENT"}})
                     system, msg = body["systemInstruction"]["parts"][0]["text"], body["contents"][0]["parts"][0]["text"]
                 else:
                     system, msg = body["system"], body["messages"][0]["content"]

@@ -6,7 +6,7 @@ Lyzr is the default and the platform this project was built for. The same six ag
 |---|---|---|---|
 | `lyzr` | `lyzr-adk` 0.1.13 | `LYZR_API_KEY` | `openai/gpt-5.2` |
 | `openai` | OpenAI Agents SDK, `openai-agents` 0.30.0 | `OPENAI_API_KEY` | `gpt-6.2-sol` |
-| `google` | Google Agent Development Kit, `google-adk` 2.17.1 | `GOOGLE_API_KEY` | `gemini-3.8-flash` |
+| `google` | Google Agent Development Kit, `google-adk` 2.17.1 | `GOOGLE_API_KEY` | `gemini-3.5-flash-lite` |
 | `claude` | Anthropic SDK, `anthropic` 2.25.0 | `ANTHROPIC_API_KEY` | `claude-opus-5-6` |
 
 ## Switch
@@ -29,7 +29,7 @@ The platform applies to new assessments. Every agent run stores the platform and
 
 ## Limits
 
-- **Only Lyzr has processed submissions on the live service.** The other three were tested with their real SDKs against stand-in servers (`tests/stub_platforms.py`). That proves the connection code, not how well those models read documents.
+- **Only Lyzr has processed submissions on the live service.** Google passed the one-call check on the live service on 31 December 2026, with `gemini-3.5-flash-lite` and `gemini-3.6-flash`. `gemini-3.8-flash` was overloaded that day (error 503). OpenAI and Claude were tested only with their real SDKs against stand-in servers (`tests/stub_platforms.py`). None of this shows how well those models read full submissions.
 - The instructions were tuned on Lyzr with GPT-4.1. Another model may need changes, so run the samples again after switching.
 - Agents are registered, and visible in a studio, only on Lyzr. Elsewhere they are defined in this code.
 - Broker documents go to whichever provider is chosen. [Google may use free-tier content to improve its products](https://aistudio.google.com/docs/pricing), so use the free tier only with the fictional samples.

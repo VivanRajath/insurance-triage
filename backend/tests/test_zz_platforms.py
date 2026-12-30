@@ -61,7 +61,8 @@ def test_retry_only_when_it_can_help(other):
 
 
 def test_strict_schema_and_no_key(other, monkeypatch):
-    assert ask(other).status in ("succeeded", "failed")
+    r = ask(other)
+    assert r.status == "succeeded", r.error
     sent = str(other.requests[-1][2])
     assert "claims_summary" in sent and "risk_factors" in sent and "stub-key" not in sent
     if other.name == "openai":

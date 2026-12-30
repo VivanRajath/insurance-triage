@@ -10,7 +10,7 @@ Tarnfield is fictional. So are the appetite guide, the businesses and the broker
 |---|---|
 | Intake, OCR, evidence checks, TIV, appetite rules, authority, human workflow, audit | Working and tested |
 | Lyzr agents | Built on the published `lyzr-adk` 0.1.13. They need `LYZR_API_KEY`. All five sample scenarios have run end to end on live Lyzr agents (30 December 2026) |
-| Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude by changing `AGENT_PLATFORM`. Tested with their real SDKs against stand-in servers, **not yet on the live services**. See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
+| Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude by changing `AGENT_PLATFORM`. Google passed a one-call live check; OpenAI and Claude were tested only against stand-in servers. **None of the three has processed a full submission live.** See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
 | Deployment | Dockerfiles, `docker-compose.yml` and `render.yaml` are included. **Nothing is deployed, and the images have not been built** |
 
 Without a key, agent runs are stored as "not configured" and the assessment fails visibly. The application never invents agent output.
