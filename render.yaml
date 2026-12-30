@@ -1,26 +1,30 @@
-# Render blueprint: New > Blueprint > choose this repository, then fill in the values marked sync: false.
+# Render blueprint: New > Blueprint > choose this repository. Steps and checks: docs/DEPLOY.md
 databases:
   - name: tarnfield-db
-    plan: free
+    plan: free # expires 30 days after creation; basic-256mb is the smallest paid plan
     postgresMajorVersion: "17"
 services:
   - type: web
     name: tarnfield-backend
     runtime: docker
-    plan: free
+    plan: starter # a free service sleeps after 15 minutes without visitors
     dockerfilePath: backend/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     envVars:
+      - { key: PORT, value: "10000" }
       - { key: DATABASE_URL, fromDatabase: { name: tarnfield-db, property: connectionString } }
       - { key: JWT_SECRET, generateValue: true }
       - { key: COOKIE_SECURE, value: "true" }
-      - { key: DEMO_PASSWORD, sync: false }
+      - { key: DEMO_MODE, value: "true" }
+      - { key: DEMO_MAX_RUNS_PER_DAY, value: "0" } # raise it when the Lyzr account has credit
+      - { key: DEMO_PASSWORD, generateValue: true } # not needed by visitors: DEMO_MODE signs them in with one click
       - { key: LYZR_API_KEY, sync: false }
   - type: web
     name: tarnfield-frontend
     runtime: docker
-    plan: free
+    plan: starter
     rootDir: frontend
     envVars:
-      - { key: BACKEND_URL, sync: false } # the backend's public https address, without a trailing slash
+      # The backend's address on Render's private network, for example tarnfield-backend:10000
+      - { key: BACKEND_URL, fromService: { type: web, name: tarnfield-backend, property: hostport } }
