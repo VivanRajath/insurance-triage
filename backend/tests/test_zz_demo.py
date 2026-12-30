@@ -114,9 +114,11 @@ def test_samples_load_once_from_saved_live_replies(cfg, stub, clients, monkeypat
             ids = {f["id"] for f in d["findings"]}
             assert d["recommendation"]["key_points"] and all(set(p["finding_ids"]) <= ids for p in d["recommendation"]["key_points"])
         replies = {f.name: {(r["agent_key"], r["target"]): r for r in json.loads(f.read_text(encoding="utf-8"))} for f in sorted(demo.RECORDED.iterdir())}
-        same = [e.input_sha256 == list(replies.values())[runs.index(next(a for a in runs if a.id == e.assessment_id))][(e.agent_key, e.target)]["input_sha256"]
-                for e in ex if e.agent_key != "summary"]
-        assert all(same)  # each agent was asked exactly this in the live run
+        order = {a.id: i for i, a in enumerate(runs)}
+        changed = {e.agent_key for e in ex if e.agent_key != "summary"
+                   and e.input_sha256 != list(replies.values())[order[e.assessment_id]][(e.agent_key, e.target)]["input_sha256"]}
+        # Each agent was asked exactly this in the live run. Only a newer guide, published by another test, may change the appetite question.
+        assert changed == (set() if runs[0].guide_version.version == 1 else {"appetite"})
     assert len(stub.calls) == calls  # no agent was called
     monkeypatch.undo()
     demo.load_samples()  # a restart
