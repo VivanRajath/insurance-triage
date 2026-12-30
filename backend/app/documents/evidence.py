@@ -1,0 +1,70 @@
+"""Checks that a value an agent reported is really present where the agent says it is."""
+import re
+from decimal import Decimal, InvalidOperation
+
+NOT_FOUND = {"", "NOT_FOUND", "N/A", "NONE", "UNKNOWN"}
+
+
+def to_money(text) -> Decimal | None:
+    """Strict: '$1,250,000' -> 1250000. Text with no single clear number -> None."""
+    if text is None:
+        return None
+    s = str(text).strip()
+    m = re.fullmatch(r"(?:USD|US\$|\$)?\s*(\(?-?[\d,]+(?:\.\d+)?\)?)\s*(million|mm|m|k)?\s*(?:USD)?", s, re.I)
+    if not m:
+        return None
+    digits = m[1].replace(",", "").strip("()")
+    try:
+        n = Decimal(digits)
+    except InvalidOperation:
+        return None
+    scale = {"million": 1_000_000, "mm": 1_000_000, "m": 1_000_000, "k": 1000}.get((m[2] or "").lower(), 1)
+    return -n * scale if m[1].startswith("(") else n * scale
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def _numbers(text: str) -> set[Decimal]:
+    found = set()
+    for m in re.finditer(r"\d[\d,]*(?:\.\d+)?(?:\s*(?:million|mm|m|k)\b)?", text, re.I):
+        n = to_money(m[0].rstrip(","))
+        if n is not None:
+            found.add(n)
+    return found
+
+
+def supports(value: str, source_text: str) -> bool:
+    number = to_money(value)
+    if number is not None:
+        return number in _numbers(source_text)
+    v, s = _norm(value), _norm(source_text)
+    if not v:
+        return False
+    if f" {v} " in f" {s} ":
+        return True
+    # Longer descriptions may be lightly reworded; short values must match exactly.
+    words = [w for w in v.split() if len(w) > 2]
+    return len(words) >= 4 and sum(w in s.split() for w in words) / len(words) >= 0.8
+
+
+def check(value: str, ref: str, index: dict[str, str]) -> str:
+    """index maps full ref -> text. Returns the verification status for the value."""
+    if value.strip().upper() in NOT_FOUND:
+        return "missing"
+    if ref not in index:
+        return "source_not_found"
+    if supports(value, index[ref]):
+        return "matched"
+    # A PDF value can wrap onto the next lines.
+    m = re.fullmatch(r"(.*:p\d+:l)(\d+)", ref)
+    if m:
+        window = " ".join(index.get(f"{m[1]}{int(m[2]) + d}", "") for d in range(0, 4))
+        if supports(value, window):
+            return "matched"
+    return "unmatched"
+
+
+def valid_refs(refs: list[str], index: dict) -> list[str]:
+    return [r for r in dict.fromkeys(refs) if r in index]

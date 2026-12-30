@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+psycopg[binary]
+alembic
+pydantic>=2
+pydantic-settings
+python-multipart
+PyJWT
+lyzr-adk==0.1.13
+pdfplumber
+pypdfium2
+pytesseract
+openpyxl
