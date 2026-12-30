@@ -1,0 +1,8 @@
+spec_version: "0.1.0"
+name: risk
+version: 1.0.0
+description: "Summarise claims and point out risk factors that an underwriter should look into."
+extends: ../..
+metadata:
+  display_name: "Tarnfield Risk Analysis Agent"
+  output_schema: RiskOutput

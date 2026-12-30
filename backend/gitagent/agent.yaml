@@ -1,0 +1,19 @@
+# GitAgent (OpenGAP) definition of the Tarnfield agents. app/agents/definitions.py loads these files.
+spec_version: "0.1.0"
+name: tarnfield-submission-triage
+version: 1.0.0
+description: Six agents that prepare commercial insurance submissions for human underwriters. They make no decisions.
+# In the order the workflow uses them. The workflow itself is app/agents/pipeline.py.
+agents:
+  extraction:
+    description: "Classify one submission document and extract its facts with an exact source for each one."
+  validation:
+    description: "Compare facts across all documents and report contradictions with evidence from both sides."
+  tiv:
+    description: "Explain a completed TIV calculation and point out what a person must verify."
+  appetite:
+    description: "Translate what the documents say into the terms used by the appetite guide, with evidence."
+  risk:
+    description: "Summarise claims and point out risk factors that an underwriter should look into."
+  summary:
+    description: "Turn the findings of the other agents into a short briefing, most critical points first."

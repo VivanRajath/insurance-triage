@@ -1,0 +1,8 @@
+spec_version: "0.1.0"
+name: extraction
+version: 1.0.0
+description: "Classify one submission document and extract its facts with an exact source for each one."
+extends: ../..
+metadata:
+  display_name: "Tarnfield Document Classification and Extraction Agent"
+  output_schema: ExtractionOutput

@@ -151,7 +151,8 @@ class Pipeline:
                 self.agent_failed = True
             audit.record(self.db, f"agent.{r.status}", f"{title}: {r.status.replace('_', ' ')}",
                          submission_id=self.sub.id, actor=f"agent:{r.agent_key}",
-                         data={"assessment_id": self.a.id, "platform": r.platform, "lyzr_agent_id": r.lyzr_agent_id, "session_id": r.session_id,
+                         data={"assessment_id": self.a.id, "platform": r.platform, "agent_version": AGENTS[r.agent_key].version,
+                               "lyzr_agent_id": r.lyzr_agent_id, "session_id": r.session_id,
                                "model": r.model, "live": r.live, "attempts": r.attempts, "error": r.error})
         self.db.commit()
         return results

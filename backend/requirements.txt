@@ -5,6 +5,7 @@ psycopg[binary]
 alembic
 pydantic>=2
 pydantic-settings
+pyyaml
 python-multipart
 PyJWT
 lyzr-adk==0.1.13

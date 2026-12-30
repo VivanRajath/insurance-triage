@@ -10,6 +10,7 @@ Tarnfield is fictional. So are the appetite guide, the businesses and the broker
 |---|---|
 | Intake, OCR, evidence checks, TIV, appetite rules, authority, human workflow, audit | Working and tested |
 | Lyzr agents | Built on the published `lyzr-adk` 0.1.13. They need `LYZR_API_KEY`. All six sample sets have run end to end on live Lyzr agents (GPT-5.2, 31 December 2026), with no failed calls in the final run of each |
+| Agent definitions | The six agents are [GitAgent](https://github.com/open-gitagent/gitagent-protocol) files in `backend/gitagent`, checked with its validator. The backend loads and runs them. See [docs/GITAGENT.md](docs/GITAGENT.md) |
 | Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude by changing `AGENT_PLATFORM`. Google passed a one-call live check; OpenAI and Claude were tested only against stand-in servers. **None of the three has processed a full submission live.** See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
 | Deployment | Dockerfiles, `docker-compose.yml` and `render.yaml` are included. **Nothing is deployed, and the images have not been built** |
 
@@ -127,7 +128,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LYZR.md](docs/LYZR.md
 cd backend; .venv\Scripts\python.exe -m pytest
 ```
 
-163 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
+165 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
 
 ## Deploy
 

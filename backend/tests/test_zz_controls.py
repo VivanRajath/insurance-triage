@@ -229,3 +229,31 @@ def test_agent_cannot_doubt_a_state_the_guide_lists(flow, stub):
     d = flow.submit("1")
     codes = [f["rule_code"] for f in d["findings"] if f["origin"] == "agent:appetite"]
     assert codes == ["IND-301"]  # a doubt that needs judgement still reaches a person
+
+
+def test_agents_are_loaded_from_the_gitagent_files(tmp_path):
+    import shutil
+
+    from app.agents.definitions import AGENTS, COMMON, ROOT, load
+    assert list(AGENTS) == ["extraction", "validation", "tiv", "appetite", "risk", "summary"]
+    assert "You prepare work for people. Never approve, quote, decline, bind" in COMMON
+    copy = tmp_path / "gitagent"
+    shutil.copytree(ROOT, copy)
+    rules = copy / "agents" / "tiv" / "RULES.md"
+    rules.write_text(rules.read_text(encoding="utf-8") + "- One more rule.\n", encoding="utf-8")
+    changed, _ = load(copy)
+    assert changed["tiv"].instructions.endswith("- One more rule.")
+    assert [k for k in AGENTS if changed[k].version != AGENTS[k].version] == ["tiv"]  # an edit is always visible
+    rules.write_text("# Instructions\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="RULES.md"):
+        load(copy)
+
+
+def test_audit_says_which_agent_version_ran(flow):
+    from app.agents.definitions import AGENTS
+    from app.db import SessionLocal
+    from app.models import AuditEvent
+    sid = flow.submit("1")["id"]
+    with SessionLocal() as db:
+        seen = {e.data["agent_version"] for e in db.query(AuditEvent).filter_by(submission_id=sid) if "agent_version" in (e.data or {})}
+    assert seen == {a.version for a in AGENTS.values()}

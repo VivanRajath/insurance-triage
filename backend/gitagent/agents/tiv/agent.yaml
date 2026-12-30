@@ -1,0 +1,8 @@
+spec_version: "0.1.0"
+name: tiv
+version: 1.0.0
+description: "Explain a completed TIV calculation and point out what a person must verify."
+extends: ../..
+metadata:
+  display_name: "Tarnfield TIV Reconciliation Agent"
+  output_schema: TivOutput

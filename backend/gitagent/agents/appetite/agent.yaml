@@ -1,0 +1,8 @@
+spec_version: "0.1.0"
+name: appetite
+version: 1.0.0
+description: "Translate what the documents say into the terms used by the appetite guide, with evidence."
+extends: ../..
+metadata:
+  display_name: "Tarnfield Appetite Screening Agent"
+  output_schema: AppetiteOutput
