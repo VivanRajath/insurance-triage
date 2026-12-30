@@ -9,7 +9,7 @@ Tarnfield is fictional. So are the appetite guide, the businesses and the broker
 | Area | State |
 |---|---|
 | Intake, OCR, evidence checks, TIV, appetite rules, authority, human workflow, audit | Working and tested |
-| Lyzr agents | Built on the published `lyzr-adk` 0.1.13. They need `LYZR_API_KEY`. All five sample scenarios have run end to end on live Lyzr agents (30 December 2026) |
+| Lyzr agents | Built on the published `lyzr-adk` 0.1.13. They need `LYZR_API_KEY`. All six sample sets have run end to end on live Lyzr agents (GPT-5.2, 31 December 2026), with no failed calls in the final run of each |
 | Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude by changing `AGENT_PLATFORM`. Google passed a one-call live check; OpenAI and Claude were tested only against stand-in servers. **None of the three has processed a full submission live.** See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
 | Deployment | Dockerfiles, `docker-compose.yml` and `render.yaml` are included. **Nothing is deployed, and the images have not been built** |
 
@@ -70,6 +70,19 @@ All use the password in `DEMO_PASSWORD`.
 | 4-missing-information | No claims history, sprinklers not confirmed at one location |
 | 5-cuo-authority | $72.5M TIV. The broker note is a scan, so it is read with OCR |
 | 6-live-demo-upload | For the live upload |
+
+Results on live Lyzr agents with GPT-5.2, 31 December 2026. One run each, on these clean sample files:
+
+| Sample | Application TIV | Schedule TIV | Exceptions | Yellow items | Seconds | Agent calls |
+|---|---|---|---|---|---|---|
+| 1 Bluestem | $8,450,000 | $8,450,000 | 0 | 0 | 61 | 9 |
+| 2 Kestrel | $9,600,000 | $13,600,000 | 0 | 2 | 93 | 9 |
+| 3 Verdant | $6,900,000 | $6,900,000 | 8 | 0 | 59 | 9 |
+| 4 Copper Lantern | $4,150,000 | $4,150,000 | 0 | 5 | 70 | 8 |
+| 5 Ironvale | $72,500,000 | $72,500,000 | 0 | 0 | 125 | 9 |
+| 6 Saltmarsh | $11,300,000 | $10,700,000 | 2 | 2 | 141 | 9 |
+
+Samples 2 and 3 ran at the same time, as did 5 and 6. Lyzr calls take turns, so their times include waiting for each other.
 
 `python -m scripts.generate_samples` recreates these files and the 22-page guide.
 
