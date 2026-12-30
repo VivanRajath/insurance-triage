@@ -22,7 +22,7 @@ from .. import audit
 from ..db import SessionLocal
 from ..documents.evidence import check, read_date, read_money, read_year, valid_refs
 from ..documents.parse import agent_chunks
-from ..models import (AgentExecution, Assessment, Claim, ClarificationRequest, ClarificationRevision, Document,
+from ..models import (AgentExecution, Assessment, Broker, Claim, ClarificationRequest, ClarificationRevision, Document,
                       ExtractedField, Finding, HumanReview, Location, PropertySchedule, Recommendation,
                       SourceReference, Submission, TivCalculation, now)
 from ..rules import tiv as tiv_engine
@@ -441,6 +441,7 @@ class Pipeline:
             if others:
                 self.add("checks", "documentation", f"{doc.filename} was also sent before", c["judgement"],
                          f"The identical file is attached to {', '.join(others)}.", action="Check for a duplicate submission.")
+        self.same_fein()
         weak = [f for f in self.fields if f.verification in ("unmatched", "source_not_found")]
         if weak:
             self.add("checks", "evidence", "Values not confirmed at their source", c["unverified"],
@@ -452,6 +453,22 @@ class Pipeline:
                      if field_key(field) == key and self.types.get(label) == "application"]
             self.add("checks", "documentation", f"{REQUIRED_FACTS[key]} not given", c["missing"],
                      " ".join(["No document in this submission states it.", *notes]), action="Ask the broker for this information.")
+
+    def same_fein(self):
+        """The same business from another broker rarely has identical files, but it has the same tax number."""
+        def digits(text):
+            return re.sub(r"\D", "", text)
+        mine = [f for f in self.fields if f.entity == "business" and f.name == "fein" and len(digits(f.value)) == 9]
+        numbers = {digits(f.value) for f in mine}
+        others = self.db.execute(select(ExtractedField.value, Submission.reference, Broker.name).join(
+            Submission, Submission.current_assessment_id == ExtractedField.assessment_id).join(
+            Broker, Broker.id == Submission.broker_id).where(
+            ExtractedField.name == "fein", Submission.id != self.sub.id).order_by(Submission.id.desc())).all() if mine else []
+        same = list(dict.fromkeys(f"{ref} from {broker}" for value, ref, broker in others if digits(value) in numbers))
+        if same:
+            self.add("checks", "documentation", "Same business on another submission", self.settings["colours"]["judgement"],
+                     f"The FEIN {mine[0].value} is also on {', '.join(same[:5])}{f' and {len(same) - 5} more' if len(same) > 5 else ''}.",
+                     [self.ref_of(f) for f in mine], "Check which broker represents this business.")
 
     def apply_validation(self, res: AgentResult):
         colour = self.settings["colours"]
