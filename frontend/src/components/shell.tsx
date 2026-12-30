@@ -18,7 +18,7 @@ const NAV = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { data: me, error } = useApi<Me>("/auth/me");
-  const { data: sys } = useApi<{ agents_configured: boolean; agents_live: boolean; model: string }>(me ? "/system/status" : null);
+  const { data: sys } = useApi<{ agents_configured: boolean; agents_live: boolean; model: string; platform: string; key_name: string }>(me ? "/system/status" : null);
   if (!me) return <p className="p-8 text-sm text-muted-foreground">{error ?? "Loading…"}</p>;
   return (
     <MeContext.Provider value={me}>
@@ -43,8 +43,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
         <main className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
-          {sys && !sys.agents_configured && <p role="alert" className="border-b border-[#ecd48b] bg-[#fdf3d7] px-6 py-2 text-sm">The Lyzr agents are not configured, so new submissions cannot be assessed. An administrator must set LYZR_API_KEY on the server.</p>}
-          {sys?.agents_configured && !sys.agents_live && <p role="alert" className="bg-[#8f1d16] px-6 py-2 text-sm font-semibold text-white">Test mode: agent output on this server comes from a local test stub, not from Lyzr.</p>}
+          {sys && !sys.agents_configured && <p role="alert" className="border-b border-[#ecd48b] bg-[#fdf3d7] px-6 py-2 text-sm">The agents are not configured, so new submissions cannot be assessed. An administrator must set {sys.key_name} on the server.</p>}
+          {sys?.agents_configured && !sys.agents_live && <p role="alert" className="bg-[#8f1d16] px-6 py-2 text-sm font-semibold text-white">Test mode: agent output on this server comes from a local test stub, not from {sys.platform}.</p>}
           {children}
         </main>
       </div>

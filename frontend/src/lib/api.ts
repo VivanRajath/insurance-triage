@@ -73,7 +73,7 @@ export type Tiv = {
   review: { by: string; reason: string; at: string; lines: { label: string; amount: string; included: boolean; note: string }[] } | null;
 };
 export type Execution = {
-  id: number; agent_key: string; target: string; status: string; live: boolean; lyzr_agent_id: string; session_id: string; model: string;
+  id: number; agent_key: string; target: string; status: string; live: boolean; platform: string; lyzr_agent_id: string; session_id: string; model: string;
   attempts: { attempt: number; ok: boolean; error: string; ms: number }[]; output: Record<string, unknown> | null; error: string; started_at: string; duration_ms: number;
   input_text?: string; raw_output?: string;
 };
@@ -103,6 +103,7 @@ export type Rule = {
 };
 
 const WORDS: Record<string, string> = {
+  lyzr: "Lyzr", openai: "OpenAI Agents SDK", google: "Google ADK", claude: "Claude",
   tiv_verification: "TIV check needed", processing_failed: "Processing failed", ready_for_review: "Ready for review", awaiting_information: "Awaiting information",
   within_appetite: "Within appetite", not_assessed: "Not assessed", needs_review: "Needs review", exception: "Exception: refer", verification_required: "Needs verification",
   reconciled: "Reconciled", human_verified: "Verified by a person", not_calculated: "Not calculated", mandatory_referral: "Refer this submission",

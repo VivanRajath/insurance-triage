@@ -126,9 +126,9 @@ function Run({ e }: { e: Execution }) {
   const pre = "max-h-72 overflow-auto rounded bg-[#f4f6fa] p-2 text-xs whitespace-pre-wrap break-words";
   return (
     <details className="border-b py-2 last:border-0" onToggle={(x) => setShow(x.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm"><b className="font-semibold">{words(e.agent_key)}</b>{e.target && ` on ${e.target}`} <Status value={e.status} /> {!e.live && <span className="text-xs font-semibold text-[#8f1d16]">{e.status === "not_configured" ? "" : "Test stub, not Lyzr"}</span>} <span className="text-xs text-muted-foreground">{(e.duration_ms / 1000).toFixed(1)} sec</span></summary>
+      <summary className="cursor-pointer text-sm"><b className="font-semibold">{words(e.agent_key)}</b>{e.target && ` on ${e.target}`} <Status value={e.status} /> {!e.live && <span className="text-xs font-semibold text-[#8f1d16]">{e.status === "not_configured" ? "" : `Test stub, not ${words(e.platform)}`}</span>} <span className="text-xs text-muted-foreground">{(e.duration_ms / 1000).toFixed(1)} sec</span></summary>
       <div className="space-y-2 py-2 pl-4 text-xs">
-        <p className="break-all text-muted-foreground">Lyzr agent {e.lyzr_agent_id || "none"}, session {e.session_id || "none"}, model {e.model}. {when(e.started_at)}.</p>
+        <p className="break-all text-muted-foreground">Platform {words(e.platform)}{e.lyzr_agent_id && `, agent ${e.lyzr_agent_id}`}, session {e.session_id || "none"}, model {e.model}. {when(e.started_at)}.</p>
         {e.error && <Notice tone="bad">{e.error}</Notice>}
         {e.attempts.length > 1 && <ol className="list-decimal pl-5">{e.attempts.map((a) => <li key={a.attempt}>{a.ok ? "Succeeded" : a.error} ({a.ms} ms)</li>)}</ol>}
         {data && <><p className="font-semibold">Input</p><pre className={pre}>{data.input_text}</pre><p className="font-semibold">Reply from the agent</p><pre className={pre}>{data.raw_output || "None"}</pre></>}

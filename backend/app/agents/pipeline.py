@@ -30,7 +30,7 @@ from ..rules.appetite import EXCEPTION_OUTCOMES, Fact, evaluate
 from ..rules.guide_data import CONSTRUCTION, INDUSTRIES
 from ..workflow import refresh_stage
 from .definitions import AGENTS
-from .gateway import AgentResult, LyzrGateway
+from .gateway import AgentResult, AgentGateway
 
 log = logging.getLogger(__name__)
 runner = ThreadPoolExecutor(max_workers=2, thread_name_prefix="assessment")
@@ -49,10 +49,10 @@ def start(assessment_id: int) -> None:
     runner.submit(run, assessment_id)
 
 
-def run(assessment_id: int, gateway: LyzrGateway | None = None) -> None:
+def run(assessment_id: int, gateway: AgentGateway | None = None) -> None:
     with SessionLocal() as db:
         try:
-            Pipeline(db, assessment_id, gateway or LyzrGateway()).execute()
+            Pipeline(db, assessment_id, gateway or AgentGateway()).execute()
         except Exception as exc:
             log.exception("Assessment %s failed", assessment_id)
             db.rollback()
@@ -112,7 +112,7 @@ def separate_rows(groups: list[tuple[str, list]]) -> list[tuple[str, str, object
 
 
 class Pipeline:
-    def __init__(self, db: Session, assessment_id: int, gateway: LyzrGateway):
+    def __init__(self, db: Session, assessment_id: int, gateway: AgentGateway):
         self.db, self.gateway = db, gateway
         self.a = db.get(Assessment, assessment_id)
         self.sub = db.get(Submission, self.a.submission_id)
@@ -140,7 +140,7 @@ class Pipeline:
             results = list(pool.map(lambda j: self.gateway.run(AGENTS[j[0]], j[1], j[2]), jobs))
         for r in results:
             self.db.add(AgentExecution(
-                assessment_id=self.a.id, agent_key=r.agent_key, target=r.target, status=r.status, live=r.live,
+                assessment_id=self.a.id, agent_key=r.agent_key, target=r.target, status=r.status, platform=r.platform, live=r.live,
                 lyzr_agent_id=r.lyzr_agent_id, session_id=r.session_id, model=r.model, attempts=r.attempts,
                 input_sha256=hashlib.sha256(r.input_text.encode()).hexdigest(), input_text=r.input_text,
                 raw_output=r.raw_output, output=r.output.model_dump(mode="json") if r.output else None,
@@ -151,7 +151,7 @@ class Pipeline:
                 self.agent_failed = True
             audit.record(self.db, f"agent.{r.status}", f"{title}: {r.status.replace('_', ' ')}",
                          submission_id=self.sub.id, actor=f"agent:{r.agent_key}",
-                         data={"assessment_id": self.a.id, "lyzr_agent_id": r.lyzr_agent_id, "session_id": r.session_id,
+                         data={"assessment_id": self.a.id, "platform": r.platform, "lyzr_agent_id": r.lyzr_agent_id, "session_id": r.session_id,
                                "model": r.model, "live": r.live, "attempts": r.attempts, "error": r.error})
         self.db.commit()
         return results

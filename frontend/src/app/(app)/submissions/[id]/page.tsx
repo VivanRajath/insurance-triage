@@ -68,7 +68,7 @@ export default function Workspace() {
           {d.assessment?.status === "partial" && <Notice tone="warn">{d.findings.some((f) => f.colour === "GREEN") ? "The written summary did not complete. The checks before it did, so their colours stand." : "Part of this assessment did not complete, so nothing is shown as green."} {d.assessment.error}</Notice>}
           {d.needs_reassessment && !isRunning && <Notice tone="warn">Documents or values changed after this assessment. Run a new assessment before deciding.</Notice>}
           {!d.is_current && d.assessment && <Notice>You are viewing assessment {d.assessment.version}. It is read-only. <button type="button" className="font-semibold text-primary underline" onClick={() => setVersion(null)}>Open the current one</button></Notice>}
-          {d.executions.some((e) => !e.live && e.status !== "not_configured") && <Notice tone="bad">These results came from a test stub, not from Lyzr agents.</Notice>}
+          {d.executions.some((e) => !e.live && e.status !== "not_configured") && <Notice tone="bad">These results came from a test stub, not from real agents.</Notice>}
         </div>
       </header>
       <div className={cn("grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)]", docsOpen && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>

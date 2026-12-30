@@ -168,7 +168,7 @@ def detail(sid: int, assessment_id: int | None = None, db: Session = Depends(get
                            "lines": tiv["review"].data["lines"]} if tiv["review"] else None},
         "recommendation": row(rec) if rec else None,
         "executions": of(AgentExecution, "input_text", "raw_output"),
-        "clarifications": [{**row(c), "revisions": [{**row(v), "author": names.get(v.author_id, "Summary agent (Lyzr)")} for v in c.revisions]} for c in clar],
+        "clarifications": [{**row(c), "revisions": [{**row(v), "author": names.get(v.author_id, "Summary agent")} for v in c.revisions]} for c in clar],
         "reviews": [{**row(r), "by": r.user.name} for r in reviews],
         "decisions": [{**row(d), "by": d.user.name, "referred_to": RANK_NAMES.get(d.referred_to_rank)} for d in
                       db.scalars(select(Decision).where(Decision.submission_id == sid).order_by(Decision.id))],

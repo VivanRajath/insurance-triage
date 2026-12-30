@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -15,12 +16,25 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     demo_password: str = ""
 
+    agent_platform: Literal["lyzr", "openai", "google", "claude"] = "lyzr"  # which platform runs the six agents
+
     lyzr_api_key: str = ""
     lyzr_agent_api_url: str = LYZR_PROD_URL
     lyzr_model: str = "openai/gpt-5.2"
     lyzr_llm_credential_id: str = "lyzr_openai"
-    lyzr_timeout_seconds: int = 180
+    lyzr_timeout_seconds: int = 180  # this and the next one apply to every platform
     lyzr_max_attempts: int = 3
+
+    openai_api_key: str = ""
+    openai_model: str = "gpt-6.2-sol"
+    google_api_key: str = ""
+    google_model: str = "gemini-3.8-flash"
+    anthropic_api_key: str = ""
+    claude_model: str = "claude-opus-5-6"
+    # Test addresses only. Anything other than the platform's own address is labelled as not live.
+    openai_base_url: str = ""
+    google_base_url: str = ""
+    claude_base_url: str = ""
 
     max_upload_mb: int = 20
     tesseract_cmd: str = ""

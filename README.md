@@ -10,6 +10,7 @@ Tarnfield is fictional. So are the appetite guide, the businesses and the broker
 |---|---|
 | Intake, OCR, evidence checks, TIV, appetite rules, authority, human workflow, audit | Working and tested |
 | Lyzr agents | Built on the published `lyzr-adk` 0.1.13. They need `LYZR_API_KEY`. All five sample scenarios have run end to end on live Lyzr agents (30 December 2026) |
+| Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude by changing `AGENT_PLATFORM`. Tested with their real SDKs against stand-in servers, **not yet on the live services**. See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
 | Deployment | Dockerfiles, `docker-compose.yml` and `render.yaml` are included. **Nothing is deployed, and the images have not been built** |
 
 Without a key, agent runs are stored as "not configured" and the assessment fails visibly. The application never invents agent output.
@@ -113,7 +114,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LYZR.md](docs/LYZR.md
 cd backend; .venv\Scripts\python.exe -m pytest
 ```
 
-144 tests use the real API, PostgreSQL, sample files and Lyzr SDK. Only the Lyzr *server* is replaced, by `tests/stub_lyzr.py`. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
+161 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
 
 ## Deploy
 

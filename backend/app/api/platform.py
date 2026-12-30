@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import audit
+from ..agents.platforms import PLATFORMS
 from ..config import get_settings
 from ..db import get_db
 from ..documents.parse import render_page
@@ -218,4 +219,5 @@ def audit_verify(db: Session = Depends(get_db), _: User = Depends(read)):
 @router.get("/system/status")
 def status(_: User = Depends(read)):
     c = get_settings()
-    return {"agents_configured": bool(c.lyzr_api_key), "agents_live": bool(c.lyzr_api_key) and c.lyzr_is_live, "model": c.lyzr_model}
+    p = PLATFORMS[c.agent_platform](c)
+    return {"agents_configured": bool(p.key), "agents_live": bool(p.key) and p.live, "model": p.model, "platform": p.label, "key_name": p.key_name}

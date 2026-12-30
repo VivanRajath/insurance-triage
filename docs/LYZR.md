@@ -1,6 +1,6 @@
 # Lyzr ADK integration
 
-Package: `lyzr-adk==0.1.13`. All calls are in `backend/app/agents/gateway.py`.
+Package: `lyzr-adk==0.1.13`. All calls are in `backend/app/agents/platforms.py`.
 
 ## Activate
 

@@ -211,8 +211,9 @@ class AgentExecution(Base):
     agent_key: Mapped[str] = mapped_column(String(40))
     target: Mapped[str] = mapped_column(String(120), default="")  # document label for extraction
     status: Mapped[str] = mapped_column(String(20))  # succeeded | failed | not_configured
-    live: Mapped[bool] = mapped_column(Boolean)  # False = ran against a test stub, not Lyzr
-    lyzr_agent_id: Mapped[str] = mapped_column(String(100), default="")
+    platform: Mapped[str] = mapped_column(String(20), default="lyzr", server_default="lyzr")
+    live: Mapped[bool] = mapped_column(Boolean)  # False = ran against a test stub, not the real platform
+    lyzr_agent_id: Mapped[str] = mapped_column(String(100), default="")  # empty on other platforms
     session_id: Mapped[str] = mapped_column(String(80), default="")
     model: Mapped[str] = mapped_column(String(80), default="")
     attempts: Mapped[list] = mapped_column(JSONB, default=list)
