@@ -214,3 +214,18 @@ def test_incomplete_run_keeps_the_good_draft_and_adds_none(flow, stub):
 def test_really_missing_is_still_said_when_every_file_was_read(flow):
     d = flow.submit("4")
     assert any("missing" in f["explanation"].lower() for f in d["findings"]) and d["clarifications"]
+
+
+def test_agent_cannot_doubt_a_state_the_guide_lists(flow, stub):
+    """Seen live on GPT-5.2: the agent said Ohio was not in the guide's list. It is."""
+    from tests.stub_lyzr import ANSWERS
+
+    def doubtful(m):
+        out = ANSWERS["Appetite"](m)
+        ref = out["locations"][0]["evidence_refs"][:1]
+        out["triggered_rules"] = [{"rule_code": c, "explanation": "Doubt.", "evidence_refs": ref} for c in ("GEO-301", "IND-301")]
+        return out
+    stub.override["Appetite"] = doubtful
+    d = flow.submit("1")
+    codes = [f["rule_code"] for f in d["findings"] if f["origin"] == "agent:appetite"]
+    assert codes == ["IND-301"]  # a doubt that needs judgement still reaches a person

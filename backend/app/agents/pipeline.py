@@ -658,9 +658,9 @@ class Pipeline:
             refs = valid_refs(t.evidence_refs, self.index)
             if t.rule_code in rules and t.rule_code not in hit and refs:
                 r = rules[t.rule_code]
-                # Comparing a confirmed number with a limit is arithmetic, and the engine has already done it.
+                # Comparing a number with a limit, or looking up a state in a list, needs no judgement, and the engine has done it.
                 settled = [f.colour for f in self.findings if f.origin == "rules" and f.criterion.split(" – ")[0] == r.criterion]
-                if r.op in NUMERIC_OPS and settled and set(settled) == {"GREEN"}:
+                if (r.op in NUMERIC_OPS or r.fact == "state") and settled and set(settled) == {"GREEN"}:
                     continue
                 self.add("agent:appetite", r.category, f"Possible exception: {r.title}", self.settings["colours"]["judgement"],
                          t.explanation + " The rules engine did not confirm this.", refs, "An underwriter should judge whether this rule applies.",
