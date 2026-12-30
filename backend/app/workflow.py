@@ -90,7 +90,9 @@ def refresh_stage(db: Session, sub: Submission) -> None:
     elif not a or a.status == "failed":
         sub.stage = "processing_failed" if a else "received"
     elif not tiv["verified"]:
-        sub.stage = "tiv_verification"
+        asked = db.scalar(select(ClarificationRequest.id).where(
+            ClarificationRequest.submission_id == sub.id, ClarificationRequest.status == "sent").limit(1))
+        sub.stage = "awaiting_information" if asked else "tiv_verification"  # once asked, it is the broker's turn
     else:
         waiting = db.scalar(select(ClarificationRequest.id).where(
             ClarificationRequest.submission_id == sub.id,
