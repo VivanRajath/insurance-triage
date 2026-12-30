@@ -108,7 +108,7 @@ export function ClarificationPane(p: PaneProps) {
           <div className="flex gap-2"><Button disabled={draft.body.trim().length < 10} onClick={async () => { try { await api(`/submissions/${d.id}/clarifications`, draft); setDraft(null); setError(""); await reload(); } catch (e) { setError((e as Error).message); } }}>Save draft</Button><Button variant="outline" onClick={() => setDraft(null)}>Cancel</Button></div></div>}
       </Panel>
       {d.clarifications.map((c) => <Request key={`${c.id}-${c.revisions.length}`} {...p} c={c} />)}
-      {!d.clarifications.length && !draft && <Panel><p className="text-sm">No clarification request has been drafted.</p></Panel>}
+      {!d.clarifications.length && !draft && <Panel><p className="text-sm">{d.recommendation?.system_action === "run_again" ? "No request was drafted, because part of this assessment did not complete. Run it again first, so the broker is not asked for something already sent." : "No clarification request has been drafted."}</p></Panel>}
     </>
   );
 }

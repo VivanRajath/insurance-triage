@@ -13,7 +13,7 @@ export type PaneProps = { d: Detail; open: (refs: string | string[]) => void; re
 export function Summary({ d, open, go }: PaneProps) {
   const r = d.recommendation;
   if (!r) return <Panel><Notice tone="bad">There is no summary, because the assessment did not complete.</Notice></Panel>;
-  const next = { mandatory_referral: "decision", verify_tiv: "tiv", request_broker_clarification: "clarification", underwriter_review: "decision" }[r.system_action] ?? "assessment";
+  const next = { mandatory_referral: "decision", verify_tiv: "tiv", request_broker_clarification: "clarification", underwriter_review: "decision", run_again: "agents" }[r.system_action] ?? "assessment";
   const critical = d.findings.filter((f) => colourOf(f) === "RED");
   const missing = d.findings.filter((f) => colourOf(f) === "YELLOW");
   return (

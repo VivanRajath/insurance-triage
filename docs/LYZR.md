@@ -45,6 +45,8 @@ OpenAI [switches off GPT-4.1 on 14 January 2027](https://developers.openai.com/a
 
 Rate limits, timeouts, server errors and malformed replies are retried. Bad keys and rejected requests are not. Every attempt is stored. After the last one the run is saved as failed. Nothing in that assessment is green, unless only the Summary agent failed: it runs last and describes findings already made.
 
+While a file has not been read, the platform says so and calls nothing missing. It blocks quote and decline, recommends running the assessment again, and drafts no broker request.
+
 An `APIError` with code 402, "Credits exhausted", means the Lyzr account needs credits. Add them, then use **New assessment** on the submission.
 
 ## Real or test?

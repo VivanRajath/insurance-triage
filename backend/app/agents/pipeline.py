@@ -125,6 +125,8 @@ class Pipeline:
         self.ref_ids = {r.ref: r.id for r in refs}
         self.index = {r.ref: r.text for r in refs}
         self.failures: list[str] = []
+        self.agent_failed = False  # running again can cure this; a damaged file it cannot
+        self.not_read: list[str] = []  # labels of files with a part that no agent has read
         self.findings: list[Finding] = []
 
     # ---------- helpers ----------
@@ -146,6 +148,7 @@ class Pipeline:
             title = AGENT_TITLES[r.agent_key] + (f" on {r.target}" if r.target else "")
             if r.status != "succeeded":
                 self.failures.append(f"{title}: {r.error}")
+                self.agent_failed = True
             audit.record(self.db, f"agent.{r.status}", f"{title}: {r.status.replace('_', ' ')}",
                          submission_id=self.sub.id, actor=f"agent:{r.agent_key}",
                          data={"assessment_id": self.a.id, "lyzr_agent_id": r.lyzr_agent_id, "session_id": r.session_id,
@@ -211,6 +214,7 @@ class Pipeline:
         for label, doc in self.docs.items():
             if doc.parse_status == "failed":
                 self.failures.append(f"{doc.filename}: {'; '.join(doc.parse_notes)}")
+                self.not_read.append(label)
                 continue
             chunks = agent_chunks(label, doc.parsed)
             for i, chunk in enumerate(chunks, 1):
@@ -244,6 +248,8 @@ class Pipeline:
         found: dict[tuple, list] = {}
         for r in self.call(jobs) if jobs else []:
             if not r.output:
+                if r.target not in self.not_read:
+                    self.not_read.append(r.target)
                 continue
             o = r.output
             if self.types.get(r.target, "unknown") == "unknown":
@@ -355,6 +361,12 @@ class Pipeline:
                 sheet.setdefault(label, {}).setdefault("not_stated", []).append(f"{field}: {reason}")
         return sheet
 
+    def not_read_note(self) -> str:
+        """A file nobody has read may hold the answer, so nothing can be called missing yet."""
+        if not self.not_read:
+            return ""
+        return f"Not known yet: {', '.join(self.docs[k].filename for k in self.not_read)} could not be read in this run and may contain it."
+
     def stated(self) -> set[str]:
         return {f.name for f in self.fields if f.entity == "business" and f.value and f.verification != "missing"}
 
@@ -386,6 +398,10 @@ class Pipeline:
             stated(lambda t: t == "application"), stated(lambda t: t == "property_schedule"),
             Decimal(str(self.settings["tiv_tolerance"])),
             stated(lambda t: t not in ("application", "property_schedule")), unread)
+        for i in self.tiv["discrepancies"] if self.not_read else []:
+            if i["kind"] in ("no_schedule", "missing_total"):
+                what = "property schedule values" if i["kind"] == "no_schedule" else "application TIV"
+                i["title"], i["detail"] = f"No {what} could be read yet", self.not_read_note()
         for label in sorted({self.label_of(x) for x in self.schedule_locations}):
             rows = [b for b in self.tiv["breakdown"] if b["doc"] == label]
             total = next((f for f in self.fields if f.name == "total_insured_value" and self.label_of(f) == label), None)
@@ -433,6 +449,11 @@ class Pipeline:
             if doc.parse_status != "parsed":
                 self.add("checks", "documentation", f"{doc.filename} was not fully read", c["missing"],
                          "; ".join(doc.parse_notes), action="Ask the broker for a readable copy.")
+            elif label in self.not_read:
+                # Blocks quote and decline: nobody can decide on a file that was never read.
+                self.add("checks", "documentation", f"{doc.filename} was not read", c["unverified"],
+                         "The document reader did not finish this file. The broker did send it.",
+                         action="Run the assessment again.", unread=True)
             elif self.types.get(label) == "unknown":
                 self.add("checks", "documentation", f"{doc.filename}: type not recognised", c["judgement"],
                          "The document could not be classified.", action="Check what this document is.")
@@ -449,6 +470,10 @@ class Pipeline:
                      + "; ".join(f"{f.name.replace('_', ' ')} \"{f.value[:60]}\"" for f in weak[:6]) + ".",
                      [self.ref_of(f) for f in weak], "Compare these values with the documents.")
         for key in self.gaps():
+            if self.not_read:
+                self.add("checks", "documentation", f"{REQUIRED_FACTS[key]} not known yet", c["unverified"], self.not_read_note(),
+                         action="Read every file before asking the broker.")
+                continue
             notes = [f"{self.docs[label].filename}: {reason}" for label, field, reason in self.missing
                      if field_key(field) == key and self.types.get(label) == "application"]
             self.add("checks", "documentation", f"{REQUIRED_FACTS[key]} not given", c["missing"],
@@ -476,6 +501,8 @@ class Pipeline:
             refs = valid_refs(d.evidence_refs, self.index)
             strong = len(refs) >= (2 if d.nature == "inconsistent" else 1)
             key = {"inconsistent": "inconsistent", "missing": "missing", "needs_judgement": "judgement"}[d.nature]
+            if d.nature == "missing" and self.not_read:
+                continue  # the agent cannot know what is in a file it was not given
             self.add("agent:validation", "consistency", d.title, colour[key if strong else "unverified"],
                      d.explanation + ("" if strong else " The cited evidence could not be confirmed."), refs, d.recommended_action)
 
@@ -615,6 +642,11 @@ class Pipeline:
         if not self.main_locations:
             facts[("location", "")] = {k: Fact(state="missing", note="No property locations were found.")
                                        for k in ("state", "construction", "sprinklered", "year_built", "location_tiv")}
+        if self.not_read:
+            for known in facts.values():
+                for name, fact in known.items():
+                    if fact.state == "missing" or (name.startswith("has_") and not fact.value):
+                        known[name] = Fact(state="unassessed", note=self.not_read_note())
         for f in evaluate(self.guide.rules, facts, self.settings):
             f["evidence"] = [r for r in f["evidence"] if r]
             self.add("rules", f.pop("category"), f.pop("criterion"), f.pop("colour"), f.pop("explanation"),
@@ -671,6 +703,8 @@ class Pipeline:
             action, why = "mandatory_referral", "An appetite exception must be referred, whatever the insured value."
             if self.calc.status != "reconciled":
                 why += " The TIV must also be verified before a final decision."
+        elif self.agent_failed:
+            action, why = "run_again", "Part of this assessment did not complete. Run it again before asking the broker or deciding."
         elif self.calc.status != "reconciled":
             action, why = "verify_tiv", "The insured values have open points that a person must verify."
         elif "YELLOW" in colours:
@@ -695,14 +729,17 @@ class Pipeline:
                 o.recommended_action, o.headline, o.executive_summary, o.rationale)
             # A point with no real finding behind it is dropped.
             rec.key_points = [{"text": p.text, "finding_ids": k} for p in o.key_points if (k := [i for i in p.finding_ids if i in ids])]
-            rec.missing_information = [m.model_dump() for m in o.missing_information]
+            rec.missing_information = [] if self.not_read else [m.model_dump() for m in o.missing_information]
         self.db.add(rec)
         audit.record(self.db, "recommendation.created", f"Next action: {action.replace('_', ' ')}", submission_id=self.sub.id,
                      data={"assessment_id": self.a.id, "system_action": action, "agent_action": rec.agent_action})
-        if o and o.clarification_needed and o.clarification_body.strip():
-            for old in self.db.scalars(select(ClarificationRequest).where(
-                    ClarificationRequest.submission_id == self.sub.id, ClarificationRequest.status == "pending_approval")):
+        # An incomplete run never drafts: it would ask the broker for things we already have.
+        draft = bool(o and o.clarification_needed and o.clarification_body.strip()) and not self.agent_failed
+        for old in self.db.scalars(select(ClarificationRequest).where(
+                ClarificationRequest.submission_id == self.sub.id, ClarificationRequest.status == "pending_approval")) if not self.agent_failed else []:
+            if draft or all(v.author_id is None for v in old.revisions):  # keep what a person wrote unless a new draft replaces it
                 old.status = "superseded"
+        if draft:
             req = ClarificationRequest(submission_id=self.sub.id, assessment_id=self.a.id)
             req.revisions = [ClarificationRevision(revision=1, subject=o.clarification_subject[:300] or "Information request",
                                                    body=o.clarification_body)]

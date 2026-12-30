@@ -175,3 +175,42 @@ def test_integrity_check_notices_a_changed_file(flow, clients, database):
         with database.begin() as c:
             c.execute(text("UPDATE documents SET content = :c WHERE id = :i"), {"c": content, "i": did})
             c.execute(text("ALTER TABLE documents ENABLE TRIGGER USER"))
+
+
+def fail_on(stub, word):
+    """Lyzr ran out of credits partway: only calls about this document fail."""
+    from tests.stub_lyzr import extraction
+    stub.override["Extraction"] = lambda m: 402 if word in m.split("\n", 1)[0] else extraction(m)
+
+
+@pytest.mark.parametrize("word", ["Application", "Schedule"])
+def test_a_file_that_was_not_read_is_never_called_missing(flow, stub, word):
+    fail_on(stub, word)
+    d = flow.submit("1")
+    assert d["assessment"]["status"] == "partial"
+    for f in d["findings"]:
+        said = f"{f['criterion']} {f['explanation']}".lower()
+        assert not any(w in said for w in ("missing", "not given", "does not state", "do not give", "no document", "were found")), said
+    assert any(f["unread"] and word in f["criterion"] for f in d["findings"])
+    assert not d["clarifications"] and d["recommendation"]["system_action"] == "run_again" and not d["recommendation"]["missing_information"]
+    verify_at(flow, d, "underwriter", 1_000_000)
+    for outcome in ("quote", "decline"):
+        assert flow.decide(d, "underwriter", outcome).status_code == 403
+    stub.override.clear()  # credits are back
+    assert flow.c["assistant"].post(f"/api/submissions/{d['id']}/assess").status_code == 200
+    again = flow.wait(d["id"])
+    assert again["assessment"]["status"] == "complete" and not any(f["unread"] for f in again["findings"])
+
+
+def test_incomplete_run_keeps_the_good_draft_and_adds_none(flow, stub):
+    d = flow.submit("4")
+    good = [c["id"] for c in d["clarifications"] if c["status"] == "pending_approval"]
+    fail_on(stub, "Application")
+    assert flow.c["assistant"].post(f"/api/submissions/{d['id']}/assess").status_code == 200
+    after = flow.wait(d["id"])
+    assert len(good) == 1 and [c["id"] for c in after["clarifications"] if c["status"] == "pending_approval"] == good
+
+
+def test_really_missing_is_still_said_when_every_file_was_read(flow):
+    d = flow.submit("4")
+    assert any("missing" in f["explanation"].lower() for f in d["findings"]) and d["clarifications"]
