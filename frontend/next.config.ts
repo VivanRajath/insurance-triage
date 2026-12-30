@@ -1,0 +1,16 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  // Every page is private, per-user data, so nothing is cached between visits. Leaving cacheComponents
+  // off also means a half-written decision is never kept alive behind another submission.
+  output: "standalone",
+  turbopack: {
+    rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
+  },
+  // The browser only ever talks to this origin. The backend address and all keys stay on the server.
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${process.env.BACKEND_URL ?? "http://127.0.0.1:8000"}/api/:path*` }];
+  },
+};
+
+export default nextConfig;
