@@ -1,0 +1,372 @@
+[
+ {
+  "agent_key": "extraction",
+  "target": "D1",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-41192165-24bd-4b48-b26a-94e8381d1c6b",
+  "recorded_at": "2026-12-31T04:04:10.411193+05:30",
+  "duration_ms": 8577,
+  "attempts": [
+   {
+    "ms": 8577,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "aac8ee690b13af1215b30a6cd5337cc712559350a577ffbd45737020473cc51d",
+  "raw_output": "{\"document_type\":\"application\",\"document_type_reason\":\"The document is titled \\\"Commercial Insurance Application\\\" and contains applicant, operations, coverage requested, premises, and prior losses sections.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Copper Lantern Restaurant Group LLC\",\"source_ref\":\"D1:p1:l4\",\"confidence\":0.99},{\"name\":\"mailing_address\",\"value\":\"1530 Orchard Street, Denver, CO 80203\",\"source_ref\":\"D1:p1:l5\",\"confidence\":0.99},{\"name\":\"fein\",\"value\":\"00-3390458\",\"source_ref\":\"D1:p1:l6\",\"confidence\":0.99},{\"name\":\"years_in_business\",\"value\":\"6\",\"source_ref\":\"D1:p1:l7\",\"confidence\":0.99},{\"name\":\"employees\",\"value\":\"85\",\"source_ref\":\"D1:p1:l8\",\"confidence\":0.99},{\"name\":\"annual_revenue\",\"value\":\"$7,200,000\",\"source_ref\":\"D1:p1:l9\",\"confidence\":0.99},{\"name\":\"effective_date\",\"value\":\"2027-01-20\",\"source_ref\":\"D1:p1:l10\",\"confidence\":0.99},{\"name\":\"industry\",\"value\":\"Full-service restaurants\",\"source_ref\":\"D1:p1:l12\",\"confidence\":0.99},{\"name\":\"naics_code\",\"value\":\"722511\",\"source_ref\":\"D1:p1:l13\",\"confidence\":0.99},{\"name\":\"operations\",\"value\":\"Operates two full-service restaurants with table service. Alcohol is served with meals.\",\"source_ref\":\"D1:p1:l14\",\"confidence\":0.99},{\"name\":\"hazardous_materials\",\"value\":\"No\",\"source_ref\":\"D1:p1:l16\",\"confidence\":0.99},{\"name\":\"gl_occurrence_limit\",\"value\":\"$1,000,000\",\"source_ref\":\"D1:p1:l18\",\"confidence\":0.99},{\"name\":\"gl_aggregate_limit\",\"value\":\"$2,000,000\",\"source_ref\":\"D1:p1:l19\",\"confidence\":0.99},{\"name\":\"valuation_basis\",\"value\":\"Replacement cost\",\"source_ref\":\"D1:p1:l20\",\"confidence\":0.99},{\"name\":\"total_insured_value\",\"value\":\"$4,150,000\",\"source_ref\":\"D1:p1:l21\",\"confidence\":0.99}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"1530 Orchard Street, Denver, CO\",\"source_ref\":\"D1:p2:l4\",\"confidence\":0.99}]},{\"location_no\":\"2\",\"attributes\":[{\"name\":\"address\",\"value\":\"27 Canyon Drive, Boulder, CO\",\"source_ref\":\"D1:p2:l5\",\"confidence\":0.99}]}],\"claims\":[],\"missing_fields\":[{\"field\":\"fire_protection\",\"reason\":\"Stated as \\\"To be confirmed by the insured.\\\" (no final value provided).\"},{\"field\":\"loss_history\",\"reason\":\"Stated as \\\"Loss history to follow.\\\" (not provided in the document).\"}]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D2",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-0fe36943-f630-464b-a9fd-0c8ed3a501e4",
+  "recorded_at": "2026-12-31T04:04:15.106750+05:30",
+  "duration_ms": 3891,
+  "attempts": [
+   {
+    "ms": 3891,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "8baf2a9f3f41878e528683a0a74a5309e1013db86cc6f5ad384f9f71d1c61d6a",
+  "raw_output": "{\"document_type\":\"broker_note\",\"document_type_reason\":\"The document is titled \\\"Broker Covering Note\\\" and contains broker-to-underwriter submission context and follow-ups (loss runs not yet released; waiting on insured confirmation).\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Copper Lantern Restaurant Group LLC\",\"source_ref\":\"D2:p1:l4\",\"confidence\":0.99},{\"name\":\"loss_statement\",\"value\":\"The current insurer has not yet released loss runs.\",\"source_ref\":\"D2:p1:l5\",\"confidence\":0.9},{\"name\":\"fire_protection\",\"value\":\"We are also waiting for the insured to confirm sprinkler protection at the Boulder restaurant.\",\"source_ref\":\"D2:p1:l6\",\"confidence\":0.85},{\"name\":\"broker_name\",\"value\":\"Lena Fox, Account Manager\",\"source_ref\":\"D2:p1:l7\",\"confidence\":0.92},{\"name\":\"broker_contact\",\"value\":\"Summit Lane Insurance Agency | team@summitlane.example\",\"source_ref\":\"D2:p1:l2\",\"confidence\":0.9}],\"locations\":[],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D3",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-d9798561-192f-4e74-be73-dbd6801d2d5a",
+  "recorded_at": "2026-12-31T04:04:09.206765+05:30",
+  "duration_ms": 9796,
+  "attempts": [
+   {
+    "ms": 9796,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "d3a2c2868dc5bfee1c9d442a6e2869271e3c2733c0f9a43bf46ac42ed2c9c717",
+  "raw_output": "{\"document_type\":\"property_schedule\",\"document_type_reason\":\"Titled \\\"Statement of Values\\\" and provides a schedule of locations with building/contents/BI values and a schedule TIV total.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Copper Lantern Restaurant Group LLC\",\"source_ref\":\"D3:Schedule of Values!A1\",\"confidence\":0.95},{\"name\":\"valuation_basis\",\"value\":\"replacement cost\",\"source_ref\":\"D3:Schedule of Values!A2\",\"confidence\":0.9},{\"name\":\"total_insured_value\",\"value\":\"4150000\",\"source_ref\":\"D3:Schedule of Values!L7\",\"confidence\":0.95}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"1530 Orchard Street\",\"source_ref\":\"D3:Schedule of Values!B5\",\"confidence\":0.95},{\"name\":\"city\",\"value\":\"Denver\",\"source_ref\":\"D3:Schedule of Values!C5\",\"confidence\":0.95},{\"name\":\"state\",\"value\":\"CO\",\"source_ref\":\"D3:Schedule of Values!D5\",\"confidence\":0.95},{\"name\":\"occupancy\",\"value\":\"Restaurant\",\"source_ref\":\"D3:Schedule of Values!E5\",\"confidence\":0.95},{\"name\":\"construction\",\"value\":\"Masonry non-combustible\",\"source_ref\":\"D3:Schedule of Values!F5\",\"confidence\":0.95},{\"name\":\"year_built\",\"value\":\"1992\",\"source_ref\":\"D3:Schedule of Values!G5\",\"confidence\":0.95},{\"name\":\"sprinklered\",\"value\":\"Yes\",\"source_ref\":\"D3:Schedule of Values!H5\",\"confidence\":0.95},{\"name\":\"building_value\",\"value\":\"1500000\",\"source_ref\":\"D3:Schedule of Values!I5\",\"confidence\":0.95},{\"name\":\"contents_value\",\"value\":\"450000\",\"source_ref\":\"D3:Schedule of Values!J5\",\"confidence\":0.95},{\"name\":\"business_income_value\",\"value\":\"500000\",\"source_ref\":\"D3:Schedule of Values!K5\",\"confidence\":0.95},{\"name\":\"stated_total\",\"value\":\"2450000\",\"source_ref\":\"D3:Schedule of Values!L5\",\"confidence\":0.95}]},{\"location_no\":\"2\",\"attributes\":[{\"name\":\"address\",\"value\":\"27 Canyon Drive\",\"source_ref\":\"D3:Schedule of Values!B6\",\"confidence\":0.95},{\"name\":\"city\",\"value\":\"Boulder\",\"source_ref\":\"D3:Schedule of Values!C6\",\"confidence\":0.95},{\"name\":\"state\",\"value\":\"CO\",\"source_ref\":\"D3:Schedule of Values!D6\",\"confidence\":0.95},{\"name\":\"occupancy\",\"value\":\"Restaurant\",\"source_ref\":\"D3:Schedule of Values!E6\",\"confidence\":0.95},{\"name\":\"construction\",\"value\":\"Masonry non-combustible\",\"source_ref\":\"D3:Schedule of Values!F6\",\"confidence\":0.95},{\"name\":\"year_built\",\"value\":\"1987\",\"source_ref\":\"D3:Schedule of Values!G6\",\"confidence\":0.95},{\"name\":\"building_value\",\"value\":\"1050000\",\"source_ref\":\"D3:Schedule of Values!I6\",\"confidence\":0.95},{\"name\":\"contents_value\",\"value\":\"300000\",\"source_ref\":\"D3:Schedule of Values!J6\",\"confidence\":0.95},{\"name\":\"business_income_value\",\"value\":\"350000\",\"source_ref\":\"D3:Schedule of Values!K6\",\"confidence\":0.95},{\"name\":\"stated_total\",\"value\":\"1700000\",\"source_ref\":\"D3:Schedule of Values!L6\",\"confidence\":0.95}]}],\"claims\":[],\"missing_fields\":[{\"field\":\"location 2 sprinklered\",\"reason\":\"Sprinklered cell is blank for location 2 (column H is present in header but no value shown on the location 2 row).\"}]}"
+ },
+ {
+  "agent_key": "validation",
+  "target": "",
+  "agent_version": "1.0.0+47da29d0bef6",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571495ac5d1c14173a33b",
+  "session_id": "tarnfield-74f37c34-bc76-4c48-866d-591b660b739d",
+  "recorded_at": "2026-12-31T04:04:42.569890+05:30",
+  "duration_ms": 10016,
+  "attempts": [
+   {
+    "ms": 10016,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "bab25e35a09678350c06ee7337e17e2a9baa16da1748743cb96bf74a4363d303",
+  "raw_output": "{\"discrepancies\":[{\"kind\":\"locations\",\"title\":\"Boulder location sprinkler status is uncertain vs stated as confirmed for Denver\",\"explanation\":\"The broker note says sprinkler protection at the Boulder restaurant is still unconfirmed. The property schedule leaves the sprinkler field blank for the Boulder location, while explicitly listing Denver as sprinklered. This creates an unresolved/uncertain sprinkler status for Boulder across documents rather than a clear, consistent statement.\",\"nature\":\"needs_judgement\",\"evidence_refs\":[\"D2:p1:l6\",\"D3:Schedule of Values!H5\"],\"recommended_action\":\"Confirm and document whether the Boulder (27 Canyon Drive) location is sprinklered, and update the schedule/application accordingly.\"}],\"overall_comment\":\"Most core business details (name, valuation basis, and total insured value) are consistent across documents. The only material issue is the unresolved sprinkler protection status for the Boulder location.\"}"
+ },
+ {
+  "agent_key": "tiv",
+  "target": "",
+  "agent_version": "1.0.0+37a147694aab",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571496f8f56449fb91574",
+  "session_id": "tarnfield-969db40d-3966-4ece-bfa8-94cf7ebce97e",
+  "recorded_at": "2026-12-31T04:04:43.314399+05:30",
+  "duration_ms": 9281,
+  "attempts": [
+   {
+    "ms": 9281,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "a34c81be1796afc4f2c8805aa6161da846b762cc648326973b2638f78d986e84",
+  "raw_output": "{\"explanation\":\"The software calculated a total insured value (TIV) of 4,150,000 by summing building + contents + business income for each scheduled location on the property schedule [D3:Schedule of Values!I5, D3:Schedule of Values!J5, D3:Schedule of Values!K5, D3:Schedule of Values!I6, D3:Schedule of Values!J6, D3:Schedule of Values!K6].\\n\\nLocation 1 (1530 Orchard Street, Denver, CO) totals 2,450,000 (1,500,000 building + 450,000 contents + 500,000 business income), which matches the schedule’s stated location total 2,450,000 [D3:Schedule of Values!B5, D3:Schedule of Values!C5, D3:Schedule of Values!D5, D3:Schedule of Values!I5, D3:Schedule of Values!J5, D3:Schedule of Values!K5, D3:Schedule of Values!L5].\\n\\nLocation 2 (27 Canyon Drive, Boulder, CO) totals 1,700,000 (1,050,000 building + 300,000 contents + 350,000 business income), which matches the schedule’s stated location total 1,700,000 [D3:Schedule of Values!B6, D3:Schedule of Values!C6, D3:Schedule of Values!D6, D3:Schedule of Values!I6, D3:Schedule of Values!J6, D3:Schedule of Values!K6, D3:Schedule of Values!L6].\\n\\nThe schedule total insured value 4,150,000 matches the application’s total insured value $4,150,000, so there is no difference between the application and the property schedule totals [D3:Schedule of Values!L7, D1:p1:l21].\\n\\nValuation basis is consistent across documents (replacement cost) [D1:p1:l20, D3:Schedule of Values!A2].\\n\\nWhat a reviewer must verify: confirm that each scheduled location is complete and accurate for underwriting attributes (e.g., sprinkler status), because the TIV math reconciles but schedule detail still needs confirmation for rating and coverage terms.\",\"observations\":[{\"kind\":\"missing_valuation\",\"title\":\"Sprinkler status not shown for Location 2 on the property schedule\",\"explanation\":\"The sprinklered field is populated for Location 1 (Yes) but is blank for Location 2 (27 Canyon Drive, Boulder, CO) on the schedule. A broker note also says they are waiting for the insured to confirm sprinkler protection at the Boulder restaurant.\",\"evidence_refs\":[\"D3:Schedule of Values!H5\",\"D2:p1:l6\"],\"question_for_reviewer\":\"Is Location 2 (27 Canyon Drive, Boulder, CO) sprinklered? If yes, is it fully sprinklered and what standard applies?\"}]}"
+ },
+ {
+  "agent_key": "appetite",
+  "target": "",
+  "agent_version": "1.0.0+5e06d665a216",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714b36133f35b6489c86",
+  "session_id": "tarnfield-158b2283-cfa9-4ac4-a795-a3c771d2305c",
+  "recorded_at": "2026-12-31T04:04:45.351424+05:30",
+  "duration_ms": 7250,
+  "attempts": [
+   {
+    "ms": 7250,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "de00bae15da366588936dd7040dd03a582432319307dfff13f05b30ba9be830e",
+  "raw_output": "{\"operations\":[{\"description\":\"Operates two full-service restaurants with table service. Alcohol is served with meals.\",\"industry_code\":\"restaurants\",\"evidence_refs\":[\"D1:p1:l14\",\"D1:p1:l12\"],\"confidence\":0.84,\"reasoning\":\"Operations are described as two full-service restaurants with table service. This matches the restaurants category. No deep-fat frying is stated.\"}],\"locations\":[{\"location_key\":\"D3#1\",\"state_code\":\"CO\",\"construction_code\":\"masonry\",\"sprinklered\":\"yes\",\"evidence_refs\":[\"D3:Schedule of Values!D5\",\"D3:Schedule of Values!F5\",\"D3:Schedule of Values!H5\"],\"confidence\":0.95,\"reasoning\":\"State is shown as CO. Construction is stated as 'Masonry non-combustible.' Sprinklered is marked 'Yes' on the schedule.\"},{\"location_key\":\"D3#2\",\"state_code\":\"CO\",\"construction_code\":\"masonry\",\"sprinklered\":\"not_stated\",\"evidence_refs\":[\"D3:Schedule of Values!D6\",\"D3:Schedule of Values!F6\",\"D2:p1:l6\"],\"confidence\":0.88,\"reasoning\":\"State is shown as CO. Construction is stated as 'Masonry non-combustible.' Sprinkler status is not provided for this location on the schedule and broker notes indicate confirmation is pending.\"}],\"hazardous_materials\":\"no\",\"hazardous_materials_refs\":[\"D1:p1:l16\"],\"hazardous_materials_reasoning\":\"Application states hazardous materials: 'No.'\",\"triggered_rules\":[{\"rule_code\":\"CON-102\",\"explanation\":\"Both locations are described as masonry non-combustible construction.\",\"evidence_refs\":[\"D3:Schedule of Values!F5\",\"D3:Schedule of Values!F6\"]},{\"rule_code\":\"PRP-201\",\"explanation\":\"Location D3#1 is shown as sprinklered ('Yes') on the property schedule.\",\"evidence_refs\":[\"D3:Schedule of Values!H5\"]},{\"rule_code\":\"PRP-202\",\"explanation\":\"Sprinkler protection for the Boulder location is not confirmed; broker note states they are waiting for the insured to confirm sprinkler protection.\",\"evidence_refs\":[\"D2:p1:l6\"]},{\"rule_code\":\"GLX-201\",\"explanation\":\"Application indicates no hazardous materials are stored or used.\",\"evidence_refs\":[\"D1:p1:l16\"]}]}"
+ },
+ {
+  "agent_key": "risk",
+  "target": "",
+  "agent_version": "1.0.0+b041449b7b01",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714c6f8f56449fb91576",
+  "session_id": "tarnfield-dc1c8fe9-9c5f-44b1-8df1-d7f50e22b88d",
+  "recorded_at": "2026-12-31T04:04:45.624426+05:30",
+  "duration_ms": 6983,
+  "attempts": [
+   {
+    "ms": 6983,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "07863207f3bfee41eb00ad55d6769fb1d07277226d1d7cb58caa163119419eda",
+  "raw_output": "{\"claims_summary\":\"No claims history or loss runs were supplied in the provided documents. The broker notes the current insurer has not yet released loss runs.\",\"risk_factors\":[{\"category\":\"claims\",\"title\":\"Loss history not available (loss runs pending)\",\"explanation\":\"Claims performance cannot be evaluated because loss runs were not provided; the broker notes the current insurer has not yet released them.\",\"evidence_refs\":[\"D2:p1:l5\"],\"further_assessment\":\"Obtain 5-year loss runs (or a no-loss letter) for all locations and review for frequency/severity, open claims, and any alcohol-related GL losses.\"},{\"category\":\"property\",\"title\":\"Sprinkler status unclear for Boulder location\",\"explanation\":\"Sprinkler protection is confirmed for the Denver restaurant but not stated/confirmed for the Boulder restaurant; the broker is waiting on confirmation and the schedule shows the sprinkler field blank for location 2.\",\"evidence_refs\":[\"D2:p1:l6\",\"D3:Schedule of Values!H5\"],\"further_assessment\":\"Confirm sprinkler protection at 27 Canyon Drive (type, extent, and whether kitchen hood/duct protection is present) and request any inspection reports or certificates.\"},{\"category\":\"general_liability\",\"title\":\"Alcohol service exposure (liquor liability)\",\"explanation\":\"Operations include serving alcohol with meals, which can increase third-party injury/property damage allegations arising from alcohol service.\",\"evidence_refs\":[\"D1:p1:l14\"],\"further_assessment\":\"Confirm liquor sales percentage, hours of operation, staff training (e.g., ID checking/serving protocols), incident logs, and whether separate liquor liability coverage is requested/in place.\"}]}"
+ },
+ {
+  "agent_key": "summary",
+  "target": "",
+  "agent_version": "1.0.0+326a758944cf",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714d4641443cf95cb03d",
+  "session_id": "tarnfield-ebb5f3b2-3ae1-43f6-9c4c-9a4af07cc67b",
+  "recorded_at": "2026-12-31T04:04:52.664152+05:30",
+  "duration_ms": 14015,
+  "attempts": [
+   {
+    "ms": 14015,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "80105d412a9b470ac229be15f1fc5111387ed8b3574bd0222465eef0e180f3c0",
+  "raw_output": "{\"headline\":\"Verify Boulder (Location 2) sprinkler protection and obtain 5‑year claims/loss runs before underwriting review.\",\"executive_summary\":\"Open items: Boulder/Location 2 sprinkler protection is not stated on the schedule and the broker note says it is still unconfirmed, creating an unresolved protection detail. Claims history/loss runs for the past five years were not provided, so loss performance cannot be assessed.\\n\\nMissing information: confirm whether Location 2 is sprinklered throughout and provide 5‑year claims history/loss runs (including largest loss).\\n\\nIn order: Signed application and schedule of values received; construction, building age, states, GL limits, and location values appear within stated criteria; TIV matches across application and schedule totals but is flagged for verification.\",\"key_points\":[{\"text\":\"Sprinkler protection for Boulder/Location 2 is unclear (schedule blank and broker awaiting insured confirmation).\",\"finding_ids\":[528,529,546,549,551]},{\"text\":\"5‑year claims history/loss runs are missing; claim count and largest loss cannot be evaluated.\",\"finding_ids\":[530,531,536,550]},{\"text\":\"TIV is consistent across application and schedule totals ($4,150,000) but still requires verification per workflow flag.\",\"finding_ids\":[]},{\"text\":\"Both locations are masonry non-combustible and built 1980+ per submitted information.\",\"finding_ids\":[532,533,543,544]},{\"text\":\"GL limits requested are within the stated thresholds; hazardous materials reported as no.\",\"finding_ids\":[539,540,541]},{\"text\":\"Values per location are within the stated per-location limit.\",\"finding_ids\":[547,548]}],\"missing_information\":[{\"item\":\"Confirm whether Location 2 (27 Canyon Drive, Boulder, CO) is protected by automatic sprinklers throughout (yes/no) and, if yes, provide supporting detail/documentation.\",\"why_it_matters\":\"Protection class/sprinkler status materially affects property fire risk evaluation and pricing/terms.\"},{\"item\":\"Provide 5-year claims history/loss runs (including claim count and largest loss).\",\"why_it_matters\":\"Loss experience is needed to evaluate frequency/severity and determine appropriate terms.\"}],\"recommended_action\":\"request_broker_clarification\",\"rationale\":\"Key underwriting inputs are incomplete/uncertain (Location 2 sprinkler status and 5-year loss history). These are broker-resolvable items and should be confirmed before progressing.\",\"clarification_needed\":true,\"clarification_subject\":\"Copper Lantern Restaurant Group LLC – Additional information request (Boulder sprinkler / 5-year loss history)\",\"clarification_body\":\"Hello Summit Lane Insurance Agency,\\n\\nThank you for the submission for Copper Lantern Restaurant Group LLC. Could you please help with the items below?\\n\\n1) Boulder location sprinkler protection (Copper_Schedule_of_Values.xlsx; Copper_Broker_Note.pdf):\\n   - Please confirm whether Location 2 (27 Canyon Drive, Boulder, CO) has automatic sprinklers throughout (Yes/No).\\n   - If available, please provide supporting documentation or details (e.g., confirmation from the insured or property details) for Location 2.\\n\\n2) Claims/loss history – past five years (Copper_Application.pdf; Copper_Broker_Note.pdf):\\n   - Please provide 5-year loss runs/claims history, including the number of claims and the largest claim.\\n\\nMany thanks,\\nTarnfield Submissions Team\"}",
+  "findings": [
+   {
+    "id": 528,
+    "colour": "GREY",
+    "criterion": "Boulder location sprinkler status is uncertain vs stated as confirmed for Denver",
+    "explanation": "The broker note says sprinkler protection at the Boulder restaurant is still unconfirmed. The property schedule leaves the sprinkler field blank for the Boulder location, while explicitly listing Denver as sprinklered. This creates an unresolved/uncertain sprinkler status for Boulder across documents rather than a clear, consistent statement.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 529,
+    "colour": "YELLOW",
+    "criterion": "Sprinkler status not shown for Location 2 on the property schedule",
+    "explanation": "The sprinklered field is populated for Location 1 (Yes) but is blank for Location 2 (27 Canyon Drive, Boulder, CO) on the schedule. A broker note also says they are waiting for the insured to confirm sprinkler protection at the Boulder restaurant. (Raised by the TIV agent.)",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 530,
+    "colour": "YELLOW",
+    "criterion": "Claim count (five years)",
+    "explanation": "No claims history was supplied. This does not mean there were no claims.",
+    "exception": false,
+    "rule": "CLM-101"
+   },
+   {
+    "id": 531,
+    "colour": "YELLOW",
+    "criterion": "Largest claim",
+    "explanation": "No claims history was supplied. This does not mean there were no claims.",
+    "exception": false,
+    "rule": "CLM-103"
+   },
+   {
+    "id": 532,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 1",
+    "explanation": "Masonry non-combustible: eligible. Document says \"Masonry non-combustible\".",
+    "exception": false,
+    "rule": "CON-102"
+   },
+   {
+    "id": 533,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 2",
+    "explanation": "Masonry non-combustible: eligible. Document says \"Masonry non-combustible\".",
+    "exception": false,
+    "rule": "CON-102"
+   },
+   {
+    "id": 534,
+    "colour": "GREEN",
+    "criterion": "Signed application form",
+    "explanation": "Signed application form received.",
+    "exception": false,
+    "rule": "DOC-101"
+   },
+   {
+    "id": 535,
+    "colour": "GREEN",
+    "criterion": "Property schedule with insured values",
+    "explanation": "Property schedule with insured values received.",
+    "exception": false,
+    "rule": "DOC-102"
+   },
+   {
+    "id": 536,
+    "colour": "YELLOW",
+    "criterion": "Claims history for five years",
+    "explanation": "Claims history for five years missing.",
+    "exception": false,
+    "rule": "DOC-103M"
+   },
+   {
+    "id": 537,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 1",
+    "explanation": "State is eligible. Document says \"CO\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 538,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 2",
+    "explanation": "State is eligible. Document says \"CO\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 539,
+    "colour": "GREEN",
+    "criterion": "GL occurrence limit",
+    "explanation": "Occurrence limit within $1 million. Requested: $1,000,000.",
+    "exception": false,
+    "rule": "GLX-101"
+   },
+   {
+    "id": 540,
+    "colour": "GREEN",
+    "criterion": "GL aggregate limit",
+    "explanation": "Aggregate limit within $2 million. Requested: $2,000,000.",
+    "exception": false,
+    "rule": "GLX-103"
+   },
+   {
+    "id": 541,
+    "colour": "GREEN",
+    "criterion": "Hazardous materials",
+    "explanation": "No hazardous materials reported. Application states hazardous materials: 'No.'",
+    "exception": false,
+    "rule": "GLX-201"
+   },
+   {
+    "id": 542,
+    "colour": "GREEN",
+    "criterion": "Industry eligibility – Operates two full-service restaurants with table service. Alcohol is served with",
+    "explanation": "Restaurants without deep-fat frying as the main operation: eligible. Operations are described as two full-service restaurants with table service. This matches the restaurants category. No deep-fat frying is stated.",
+    "exception": false,
+    "rule": "IND-103"
+   },
+   {
+    "id": 543,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 1",
+    "explanation": "Built in 1980 or later. Built in 1992.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 544,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 2",
+    "explanation": "Built in 1980 or later. Built in 1987.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 545,
+    "colour": "GREEN",
+    "criterion": "Fire protection – Location 1",
+    "explanation": "Automatic sprinklers throughout. Document says \"Yes\".",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 546,
+    "colour": "YELLOW",
+    "criterion": "Fire protection – Location 2",
+    "explanation": "The documents do not give this information.",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 547,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 1",
+    "explanation": "Location value within $40 million. Location value $2,450,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 548,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 2",
+    "explanation": "Location value within $40 million. Location value $1,700,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 549,
+    "colour": "GREY",
+    "criterion": "Possible exception: Not fully sprinklered",
+    "explanation": "Sprinkler protection for the Boulder location is not confirmed; broker note states they are waiting for the insured to confirm sprinkler protection. The rules engine did not confirm this.",
+    "exception": false,
+    "rule": "PRP-202"
+   },
+   {
+    "id": 550,
+    "colour": "GREY",
+    "criterion": "Loss history not available (loss runs pending)",
+    "explanation": "Claims performance cannot be evaluated because loss runs were not provided; the broker notes the current insurer has not yet released them.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 551,
+    "colour": "GREY",
+    "criterion": "Sprinkler status unclear for Boulder location",
+    "explanation": "Sprinkler protection is confirmed for the Denver restaurant but not stated/confirmed for the Boulder restaurant; the broker is waiting on confirmation and the schedule shows the sprinkler field blank for location 2.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 552,
+    "colour": "GREY",
+    "criterion": "Alcohol service exposure (liquor liability)",
+    "explanation": "Operations include serving alcohol with meals, which can increase third-party injury/property damage allegations arising from alcohol service.",
+    "exception": false,
+    "rule": ""
+   }
+  ]
+ }
+]

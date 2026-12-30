@@ -1,11 +1,13 @@
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from sqlalchemy import select, text
 
-from . import audit
+from . import audit, demo
 from .api import auth, platform, submissions
+from .config import get_settings
 from .db import SessionLocal
 from .models import Assessment, Submission, now
 from .workflow import refresh_stage
@@ -28,6 +30,8 @@ def close_interrupted_runs() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     close_interrupted_runs()
+    if get_settings().demo_mode:  # in the background, so the server answers its health check at once
+        threading.Thread(target=demo.load_samples, daemon=True).start()
     yield
 
 

@@ -1,0 +1,441 @@
+[
+ {
+  "agent_key": "extraction",
+  "target": "D1",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-c6ad111d-7981-460c-8c4f-c55d7ec8f2d5",
+  "recorded_at": "2026-12-31T04:01:25.855052+05:30",
+  "duration_ms": 13359,
+  "attempts": [
+   {
+    "ms": 13359,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "95960344c8c3338dddf300dce5ecfff6b7e0a254af6c05fe09d570a777db9b85",
+  "raw_output": "{\"document_type\":\"application\",\"document_type_reason\":\"The document title is \\\"Commercial Insurance Application\\\" and it contains applicant, operations, requested coverage, premises, and prior losses sections.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Kestrel Distribution Inc\",\"source_ref\":\"D1:p1:l4\",\"confidence\":0.99},{\"name\":\"mailing_address\",\"value\":\"2200 Logistics Parkway, Indianapolis, IN 46241\",\"source_ref\":\"D1:p1:l5\",\"confidence\":0.99},{\"name\":\"fein\",\"value\":\"00-5528841\",\"source_ref\":\"D1:p1:l6\",\"confidence\":0.99},{\"name\":\"years_in_business\",\"value\":\"21\",\"source_ref\":\"D1:p1:l7\",\"confidence\":0.99},{\"name\":\"employees\",\"value\":\"140\",\"source_ref\":\"D1:p1:l8\",\"confidence\":0.99},{\"name\":\"annual_revenue\",\"value\":\"$38,000,000\",\"source_ref\":\"D1:p1:l9\",\"confidence\":0.99},{\"name\":\"effective_date\",\"value\":\"2027-01-31\",\"source_ref\":\"D1:p1:l10\",\"confidence\":0.99},{\"name\":\"industry\",\"value\":\"General warehousing\",\"source_ref\":\"D1:p1:l12\",\"confidence\":0.98},{\"name\":\"naics_code\",\"value\":\"493110\",\"source_ref\":\"D1:p1:l13\",\"confidence\":0.99},{\"name\":\"operations\",\"value\":\"Warehousing and distribution of packaged household goods and paper products for\",\"source_ref\":\"D1:p1:l14\",\"confidence\":0.78},{\"name\":\"hazardous_materials\",\"value\":\"Hazardous materials stored or used: No\",\"source_ref\":\"D1:p1:l16\",\"confidence\":0.99},{\"name\":\"gl_occurrence_limit\",\"value\":\"$1,000,000\",\"source_ref\":\"D1:p1:l18\",\"confidence\":0.99},{\"name\":\"gl_aggregate_limit\",\"value\":\"$2,000,000\",\"source_ref\":\"D1:p1:l19\",\"confidence\":0.99},{\"name\":\"valuation_basis\",\"value\":\"Replacement cost\",\"source_ref\":\"D1:p1:l20\",\"confidence\":0.99},{\"name\":\"total_insured_value\",\"value\":\"$9,600,000\",\"source_ref\":\"D1:p1:l21\",\"confidence\":0.99},{\"name\":\"fire_protection\",\"value\":\"Automatic sprinklers throughout at all buildings.\",\"source_ref\":\"D1:p2:l6\",\"confidence\":0.9},{\"name\":\"loss_statement\",\"value\":\"Two claims in the last five years, both closed.\",\"source_ref\":\"D1:p2:l8\",\"confidence\":0.93}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"2200 Logistics Parkway, Indianapolis, IN\",\"source_ref\":\"D1:p2:l4\",\"confidence\":0.99}]},{\"location_no\":\"2\",\"attributes\":[{\"name\":\"address\",\"value\":\"715 Rail Yard Road, Nashville, TN\",\"source_ref\":\"D1:p2:l5\",\"confidence\":0.99}]}],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D2",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-6c060353-9063-4ed3-9780-ea2b86c6ee17",
+  "recorded_at": "2026-12-31T04:01:35.412065+05:30",
+  "duration_ms": 3813,
+  "attempts": [
+   {
+    "ms": 3813,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "3515e5721b160808469dddbe1f0fa05a9db082b6c6eecfc10836437b93f85305",
+  "raw_output": "{\"document_type\":\"broker_note\",\"document_type_reason\":\"The document is titled \\\"Broker Covering Note\\\" and provides submission context from a broker to an insurer, including TIV and broker contact details.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Kestrel Distribution Inc\",\"source_ref\":\"D2:p1:l4\",\"confidence\":0.97},{\"name\":\"total_insured_value\",\"value\":\"$9,600,000\",\"source_ref\":\"D2:p1:l6\",\"confidence\":0.93},{\"name\":\"broker_name\",\"value\":\"Tom Akers\",\"source_ref\":\"D2:p1:l8\",\"confidence\":0.95},{\"name\":\"broker_contact\",\"value\":\"newbusiness@northgate.example\",\"source_ref\":\"D2:p1:l2\",\"confidence\":0.92}],\"locations\":[],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D3",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-cd514ace-e60d-42f7-af58-73e5b594562a",
+  "recorded_at": "2026-12-31T04:01:32.184586+05:30",
+  "duration_ms": 7046,
+  "attempts": [
+   {
+    "ms": 7046,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "5d35fe75bd5398403e6c7492b854b70dae7255dea13a7534c30f13341cfb89a5",
+  "raw_output": "{\"document_type\":\"loss_history\",\"document_type_reason\":\"Document is titled \\\"Loss Run Report\\\" and lists claims with claim numbers, dates of loss, lines, amounts paid/reserved/incurred, and total claims.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Kestrel Distribution Inc\",\"source_ref\":\"D3:p1:l2\",\"confidence\":0.98},{\"name\":\"loss_period\",\"value\":\"2021-12-01 to 2026-12-01 (5 years)\",\"source_ref\":\"D3:p1:l3\",\"confidence\":0.99}],\"locations\":[],\"claims\":[{\"claim_no\":\"KD-2201\",\"attributes\":[{\"name\":\"date_of_loss\",\"value\":\"2022-08-02\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"line\",\"value\":\"GL\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"description\",\"value\":\"Visitor slip at loading dock\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.93},{\"name\":\"status\",\"value\":\"Closed\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"paid\",\"value\":\"$32,000\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"reserved\",\"value\":\"$0\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"incurred\",\"value\":\"$32,000\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99}]},{\"claim_no\":\"KD-2417\",\"attributes\":[{\"name\":\"date_of_loss\",\"value\":\"2024-11-19\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.99},{\"name\":\"line\",\"value\":\"Property\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.99},{\"name\":\"description\",\"value\":\"Forklift damage to racking\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.93},{\"name\":\"status\",\"value\":\"Closed\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.99},{\"name\":\"paid\",\"value\":\"$21,500\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.99},{\"name\":\"reserved\",\"value\":\"$0\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.99},{\"name\":\"incurred\",\"value\":\"$21,500\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.99}]}],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D4",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-6ad51846-5142-43f0-bc2a-f3b22d130351",
+  "recorded_at": "2026-12-31T04:01:26.048605+05:30",
+  "duration_ms": 13186,
+  "attempts": [
+   {
+    "ms": 13186,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "cc55c7d1b9e23f70d5761cbf8f3985774815b78980bba1f188d0d919edf0756a",
+  "raw_output": "{\"document_type\":\"property_schedule\",\"document_type_reason\":\"The document is titled \\\"Statement of Values\\\" and lists multiple locations with building, contents, business income, and location totals, plus a Schedule TIV grand total.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Kestrel Distribution Inc\",\"source_ref\":\"D4:Schedule of Values!A1\",\"confidence\":0.96},{\"name\":\"valuation_basis\",\"value\":\"replacement cost\",\"source_ref\":\"D4:Schedule of Values!A2\",\"confidence\":0.92},{\"name\":\"total_insured_value\",\"value\":\"13600000\",\"source_ref\":\"D4:Schedule of Values!L8\",\"confidence\":0.95}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"2200 Logistics Parkway\",\"source_ref\":\"D4:Schedule of Values!B5\",\"confidence\":0.97},{\"name\":\"city\",\"value\":\"Indianapolis\",\"source_ref\":\"D4:Schedule of Values!C5\",\"confidence\":0.97},{\"name\":\"state\",\"value\":\"IN\",\"source_ref\":\"D4:Schedule of Values!D5\",\"confidence\":0.97},{\"name\":\"occupancy\",\"value\":\"Warehouse\",\"source_ref\":\"D4:Schedule of Values!E5\",\"confidence\":0.95},{\"name\":\"construction\",\"value\":\"Steel frame\",\"source_ref\":\"D4:Schedule of Values!F5\",\"confidence\":0.95},{\"name\":\"year_built\",\"value\":\"2011\",\"source_ref\":\"D4:Schedule of Values!G5\",\"confidence\":0.95},{\"name\":\"sprinklered\",\"value\":\"Yes\",\"source_ref\":\"D4:Schedule of Values!H5\",\"confidence\":0.95},{\"name\":\"building_value\",\"value\":\"5100000\",\"source_ref\":\"D4:Schedule of Values!I5\",\"confidence\":0.95},{\"name\":\"contents_value\",\"value\":\"2300000\",\"source_ref\":\"D4:Schedule of Values!J5\",\"confidence\":0.95},{\"name\":\"business_income_value\",\"value\":\"600000\",\"source_ref\":\"D4:Schedule of Values!K5\",\"confidence\":0.95},{\"name\":\"stated_total\",\"value\":\"8000000\",\"source_ref\":\"D4:Schedule of Values!L5\",\"confidence\":0.95}]},{\"location_no\":\"2\",\"attributes\":[{\"name\":\"address\",\"value\":\"715 Rail Yard Road\",\"source_ref\":\"D4:Schedule of Values!B6\",\"confidence\":0.97},{\"name\":\"city\",\"value\":\"Nashville\",\"source_ref\":\"D4:Schedule of Values!C6\",\"confidence\":0.97},{\"name\":\"state\",\"value\":\"TN\",\"source_ref\":\"D4:Schedule of Values!D6\",\"confidence\":0.97},{\"name\":\"occupancy\",\"value\":\"Warehouse\",\"source_ref\":\"D4:Schedule of Values!E6\",\"confidence\":0.95},{\"name\":\"construction\",\"value\":\"Steel frame\",\"source_ref\":\"D4:Schedule of Values!F6\",\"confidence\":0.95},{\"name\":\"year_built\",\"value\":\"2004\",\"source_ref\":\"D4:Schedule of Values!G6\",\"confidence\":0.95},{\"name\":\"sprinklered\",\"value\":\"Yes\",\"source_ref\":\"D4:Schedule of Values!H6\",\"confidence\":0.95},{\"name\":\"building_value\",\"value\":\"2900000\",\"source_ref\":\"D4:Schedule of Values!I6\",\"confidence\":0.95},{\"name\":\"contents_value\",\"value\":\"1100000\",\"source_ref\":\"D4:Schedule of Values!J6\",\"confidence\":0.95},{\"name\":\"business_income_value\",\"value\":\"400000\",\"source_ref\":\"D4:Schedule of Values!K6\",\"confidence\":0.95},{\"name\":\"stated_total\",\"value\":\"4400000\",\"source_ref\":\"D4:Schedule of Values!L6\",\"confidence\":0.95}]},{\"location_no\":\"3\",\"attributes\":[{\"name\":\"address\",\"value\":\"715 Rail Yard Rd\",\"source_ref\":\"D4:Schedule of Values!B7\",\"confidence\":0.97},{\"name\":\"city\",\"value\":\"Nashville\",\"source_ref\":\"D:Schedule of Values!C7\",\"confidence\":0.2},{\"name\":\"state\",\"value\":\"TN\",\"source_ref\":\"D4:Schedule of Values!D7\",\"confidence\":0.97},{\"name\":\"occupancy\",\"value\":\"Warehouse annex\",\"source_ref\":\"D4:Schedule of Values!E7\",\"confidence\":0.95},{\"name\":\"construction\",\"value\":\"Steel frame\",\"source_ref\":\"D4:Schedule of Values!F7\",\"confidence\":0.95},{\"name\":\"year_built\",\"value\":\"2004\",\"source_ref\":\"D4:Schedule of Values!G7\",\"confidence\":0.95},{\"name\":\"sprinklered\",\"value\":\"Yes\",\"source_ref\":\"D4:Schedule of Values!H7\",\"confidence\":0.95},{\"name\":\"building_value\",\"value\":\"900000\",\"source_ref\":\"D4:Schedule of Values!I7\",\"confidence\":0.95},{\"name\":\"contents_value\",\"value\":\"300000\",\"source_ref\":\"D4:Schedule of Values!J7\",\"confidence\":0.95},{\"name\":\"business_income_value\",\"value\":\"0\",\"source_ref\":\"D4:Schedule of Values!K7\",\"confidence\":0.95},{\"name\":\"stated_total\",\"value\":\"1200000\",\"source_ref\":\"D4:Schedule of Values!L7\",\"confidence\":0.95}]}],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "validation",
+  "target": "",
+  "agent_version": "1.0.0+47da29d0bef6",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571495ac5d1c14173a33b",
+  "session_id": "tarnfield-4310d7f4-6f46-4060-83b6-b43a985f4ad0",
+  "recorded_at": "2026-12-31T04:02:10.210343+05:30",
+  "duration_ms": 4328,
+  "attempts": [
+   {
+    "ms": 4328,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "cb3b1f13b65fb1b798f750c33c63c6b8b6c08e0b8b111c629c5fe937949eb054",
+  "raw_output": "{\"discrepancies\":[{\"kind\":\"values\",\"title\":\"Total Insured Value (TIV) differs between property schedule and application/broker note\",\"explanation\":\"The property schedule shows a total insured value of 13,600,000, while the application and broker note both state $9,600,000. These are different totals for the same submission.\",\"nature\":\"inconsistent\",\"evidence_refs\":[\"D4:Schedule of Values!L8\",\"D1:p1:l21\",\"D2:p1:l6\"],\"recommended_action\":\"Confirm the correct total insured value and update the inconsistent document(s) or provide an explanation for the difference (e.g., additional location/annex included on the schedule).\"}],\"overall_comment\":\"One material inconsistency found: Total Insured Value differs between D4 and D1/D2. All other compared facts (company name, valuation basis, locations listed in D1 vs D4, and loss count vs loss history) appear consistent based on the provided extracts.\"}"
+ },
+ {
+  "agent_key": "tiv",
+  "target": "",
+  "agent_version": "1.0.0+37a147694aab",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571496f8f56449fb91574",
+  "session_id": "tarnfield-c1814adc-3f1a-4cb1-ad86-f0404c581d04",
+  "recorded_at": "2026-12-31T04:02:00.690249+05:30",
+  "duration_ms": 13858,
+  "attempts": [
+   {
+    "ms": 13858,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "d7ae550b33c9b16bfc909efd2360bfe3bcb46e56ca8a1f11d34520158048c620",
+  "raw_output": "{\"explanation\":\"The software calculation uses the property schedule (D4) and sums building + contents + business income for each scheduled location. On D4, Location 1 at 2200 Logistics Parkway totals 8,000,000 (5,100,000 building + 2,300,000 contents + 600,000 BI) and matches the schedule’s stated total for that row. Location 2 at 715 Rail Yard Road totals 4,400,000 (2,900,000 building + 1,100,000 contents + 400,000 BI) and matches its row stated total. Location 3 at 715 Rail Yard Rd totals 1,200,000 (900,000 building + 300,000 contents + 0 BI) and matches its row stated total. Adding all three scheduled rows produces a schedule total insured value of 13,600,000, which matches the schedule’s total insured value shown on D4.\\n\\nThe application and the broker note both state total insured value of 9,600,000. That differs from the D4 schedule total of 13,600,000. The difference arises because the schedule includes three rows (including the additional 715 Rail Yard Rd/annex entry), while the application lists two locations and provides a lower overall TIV figure.\",\"observations\":[{\"kind\":\"duplicate_location\",\"title\":\"Possible duplicate property on the schedule (715 Rail Yard Road vs 715 Rail Yard Rd)\",\"explanation\":\"D4 lists both “715 Rail Yard Road” (Location 2) and “715 Rail Yard Rd” (Location 3). These addresses appear to be the same property with different formatting, and both rows are currently included in the schedule total. A reviewer should confirm whether Location 3 is a separate annex/building that should be separately scheduled, or a duplicate entry that should be removed/combined.\",\"evidence_refs\":[\"D4:Schedule of Values!B6\",\"D4:Schedule of Values!B7\",\"D4:Schedule of Values!E6\",\"D4:Schedule of Values!E7\"],\"question_for_reviewer\":\"Are Locations 2 and 3 separate insured buildings/operations at the same site, or is Location 3 a duplicate row that should not be counted separately?\"},{\"kind\":\"conflicting_value\",\"title\":\"Application TIV differs from the property schedule total\",\"explanation\":\"The application shows total insured value of $9,600,000, but the property schedule totals 13,600,000. A reviewer needs to confirm which total is intended for the submission and whether the schedule or application needs updating.\",\"evidence_refs\":[\"D1:p1:l21\",\"D4:Schedule of Values!L8\"],\"question_for_reviewer\":\"Should the account TIV be $9,600,000 as stated on the application, or 13,600,000 as stated and totaled on the schedule (and if $9,600,000 is correct, which scheduled values should be revised/removed)?\"},{\"kind\":\"conflicting_value\",\"title\":\"Broker note TIV differs from the property schedule total\",\"explanation\":\"The broker note also states total insured value of $9,600,000, which does not match the schedule total of 13,600,000. This should be reconciled so all documents reflect the same TIV.\",\"evidence_refs\":[\"D2:p1:l6\",\"D4:Schedule of Values!L8\"],\"question_for_reviewer\":\"Can the broker confirm whether the intended TIV is $9,600,000 or 13,600,000, and provide an updated schedule or updated application/broker note accordingly?\"}]}"
+ },
+ {
+  "agent_key": "appetite",
+  "target": "",
+  "agent_version": "1.0.0+5e06d665a216",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714b36133f35b6489c86",
+  "session_id": "tarnfield-9dc235d0-4fc4-4ab5-9653-7d2b04202531",
+  "recorded_at": "2026-12-31T04:02:05.226786+05:30",
+  "duration_ms": 9328,
+  "attempts": [
+   {
+    "ms": 9328,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "dc316ae8d92ff2315e978be099d038ab4a8fa2e38c076d1d79aba61dba29ff75",
+  "raw_output": "{\"operations\":[{\"description\":\"Warehousing and distribution of packaged household goods and paper products.\",\"industry_code\":\"warehousing\",\"evidence_refs\":[\"D1:p1:l12\",\"D1:p1:l14\",\"D4:Schedule of Values!E5\"],\"confidence\":0.93,\"reasoning\":\"Operations are described as warehousing/distribution and the schedule lists occupancy as Warehouse.\"}],\"locations\":[{\"location_key\":\"D4#1\",\"state_code\":\"IN\",\"construction_code\":\"steel_frame\",\"sprinklered\":\"yes\",\"evidence_refs\":[\"D4:Schedule of Values!D5\",\"D4:Schedule of Values!F5\",\"D4:Schedule of Values!H5\",\"D1:p2:l6\"],\"confidence\":0.95,\"reasoning\":\"Property schedule shows IN, Steel frame construction, and sprinklered 'Yes'. Application also states automatic sprinklers throughout at all buildings.\"},{\"location_key\":\"D4#2\",\"state_code\":\"TN\",\"construction_code\":\"steel_frame\",\"sprinklered\":\"yes\",\"evidence_refs\":[\"D4:Schedule of Values!D6\",\"D4:Schedule of Values!F6\",\"D4:Schedule of Values!H6\",\"D1:p2:l6\"],\"confidence\":0.95,\"reasoning\":\"Property schedule shows TN, Steel frame construction, and sprinklered 'Yes'. Application also states automatic sprinklers throughout at all buildings.\"},{\"location_key\":\"D4#3\",\"state_code\":\"TN\",\"construction_code\":\"steel_frame\",\"sprinklered\":\"yes\",\"evidence_refs\":[\"D4:Schedule of Values!D7\",\"D4:Schedule of Values!F7\",\"D4:Schedule of Values!H7\",\"D1:p2:l6\"],\"confidence\":0.93,\"reasoning\":\"Property schedule shows TN, Steel frame construction, and sprinklered 'Yes'. Application also states automatic sprinklers throughout at all buildings.\"}],\"hazardous_materials\":\"no\",\"hazardous_materials_refs\":[\"D1:p1:l16\"],\"hazardous_materials_reasoning\":\"Application states hazardous materials stored or used: No.\",\"triggered_rules\":[{\"rule_code\":\"GEO-101\",\"explanation\":\"Property locations are in IN and TN, which are eligible states.\",\"evidence_refs\":[\"D4:Schedule of Values!D5\",\"D4:Schedule of Values!D6\",\"D4:Schedule of Values!D7\"]},{\"rule_code\":\"CON-103\",\"explanation\":\"Buildings are described as steel frame / non-combustible metal.\",\"evidence_refs\":[\"D4:Schedule of Values!F5\",\"D4:Schedule of Values!F6\",\"D4:Schedule of Values!F7\"]},{\"rule_code\":\"PRP-201\",\"explanation\":\"Buildings are shown as sprinklered, and the application states automatic sprinklers throughout at all buildings.\",\"evidence_refs\":[\"D4:Schedule of Values!H5\",\"D4:Schedule of Values!H6\",\"D4:Schedule of Values!H7\",\"D1:p2:l6\"]},{\"rule_code\":\"IND-105\",\"explanation\":\"Operation is warehousing/distribution of ordinary packaged household goods and paper products.\",\"evidence_refs\":[\"D1:p1:l12\",\"D1:p1:l14\",\"D4:Schedule of Values!E5\"]},{\"rule_code\":\"GLX-201\",\"explanation\":\"No hazardous materials are stored or used per the application.\",\"evidence_refs\":[\"D1:p1:l16\"]}]}"
+ },
+ {
+  "agent_key": "risk",
+  "target": "",
+  "agent_version": "1.0.0+b041449b7b01",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714c6f8f56449fb91576",
+  "session_id": "tarnfield-46609c22-695c-4a11-a354-4cba4a42f8be",
+  "recorded_at": "2026-12-31T04:02:06.858806+05:30",
+  "duration_ms": 7703,
+  "attempts": [
+   {
+    "ms": 7703,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "6404ccc1b2576a7428abdd0f3f0fa59566b47ccb78b7459fd7e0c32ec7a7dfab",
+  "raw_output": "{\"claims_summary\":\"Loss history provided for 2021-12-01 to 2026-12-01 shows two claims, both closed: one GL slip-and-fall at a loading dock incurred $32,000 (2022-08-02) and one property loss for forklift damage to racking incurred $21,500 (2024-11-19). No open reserves are shown on either claim.\",\"risk_factors\":[{\"category\":\"general_liability\",\"title\":\"Slip-and-fall exposure at loading docks (prior GL claim)\",\"explanation\":\"A prior GL claim involved a visitor slip at the loading dock, incurred $32,000 and closed, indicating potential premises/housekeeping or pedestrian/vehicle interface hazards at docks.\",\"evidence_refs\":[\"D3:p1:l7\"],\"further_assessment\":\"Confirm dock safety controls (dock surface condition, drainage/ice control, housekeeping, warning signage, designated pedestrian routes/visitor procedures) and review any corrective actions implemented after the 2022 loss.\"},{\"category\":\"operations\",\"title\":\"Forklift operations and racking impact exposure (prior property claim)\",\"explanation\":\"A prior property claim involved forklift damage to racking, incurred $21,500 and closed, suggesting exposure to material handling equipment impacts and potential secondary collapse/product damage risk.\",\"evidence_refs\":[\"D3:p1:l8\"],\"further_assessment\":\"Obtain details on forklift training/authorization, traffic management plans, speed controls, rack protection (guarding/bollards), rack inspection program, and whether racking was engineered and repaired/recertified after the 2024 loss.\"}]}"
+ },
+ {
+  "agent_key": "summary",
+  "target": "",
+  "agent_version": "1.0.0+326a758944cf",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714d4641443cf95cb03d",
+  "session_id": "tarnfield-114cf9d1-279f-46e9-86d8-e608e7440199",
+  "recorded_at": "2026-12-31T04:02:14.661784+05:30",
+  "duration_ms": 19765,
+  "attempts": [
+   {
+    "ms": 19765,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "df5cb3bc046d57fce773433a288806e69a32b108dc133e809c8c74ee616e805a",
+  "raw_output": "{\"headline\":\"Verify and reconcile the submission TIV ($9.6M on application/broker note vs $13.6M on schedule) and confirm whether Locations 2 and 3 are duplicates before underwriting continues.\",\"executive_summary\":\"Key conflict: Total Insured Value differs across documents. The application and broker note state $9,600,000, while the Schedule of Values totals $13,600,000 (difference $4,000,000) and could fall into different authority bands. There is also a possible duplicate address between Locations 2 and 3 (\\\"715 Rail Yard Road\\\" vs \\\"715 Rail Yard Rd\\\"), which may be inflating scheduled totals. Missing/uncertain: one extracted city value did not match its cited source. In order: required documents are present (signed application, schedule, loss run); risk indicators are generally acceptable (2 claims in 5 years; largest $32,000; sprinklered steel-frame buildings; eligible states/operations; location values within thresholds).\",\"key_points\":[{\"text\":\"TIV conflict across documents: application/broker note show $9.6M vs schedule total $13.6M; needs reconciliation/verification.\",\"finding_ids\":[478,480,481]},{\"text\":\"Possible duplicate location listing (Locations 2 and 3: “715 Rail Yard Road” vs “715 Rail Yard Rd”) may be contributing to the TIV mismatch.\",\"finding_ids\":[479]},{\"text\":\"One extracted value could not be confirmed at source (city “Nashville”).\",\"finding_ids\":[477]},{\"text\":\"Claims experience is within guidelines: 2 claims in 5 years; largest loss $32,000.\",\"finding_ids\":[482,483]},{\"text\":\"Property characteristics appear acceptable: steel-frame buildings, built 2004–2011, sprinklered throughout.\",\"finding_ids\":[484,485,486,497,498,499,500,501,502]},{\"text\":\"Submission documents received and baseline eligibility checks pass (eligible states/industry; GL limits within requested parameters; no hazardous materials reported).\",\"finding_ids\":[487,488,489,490,491,492,493,494,495,496]}],\"missing_information\":[{\"item\":\"Confirmation of correct Total Insured Value for the submission and which document reflects the intended values (application/broker note vs Schedule of Values).\",\"why_it_matters\":\"TIV affects rating/exposure and may change workflow/authority handling; current documents conflict.\"},{\"item\":\"Clarification whether Locations 2 and 3 are the same property (and if so, which schedule row should be removed/merged).\",\"why_it_matters\":\"Duplicate scheduling can overstate TIV and misstate location count/exposure.\"},{\"item\":\"Source confirmation/correction for the city value shown as “Nashville.”\",\"why_it_matters\":\"Incorrect location details can affect territory rating and loss cost assumptions.\"}],\"recommended_action\":\"verify_tiv\",\"rationale\":\"No appetite exception is indicated, but the submission has a material TIV conflict and a potential duplicate location that could be driving the discrepancy; these are broker-resolvable verification items before underwriting proceeds.\",\"clarification_needed\":true,\"clarification_subject\":\"Kestrel Distribution Inc – TIV and location schedule clarification request\",\"clarification_body\":\"Hello Northgate Commercial Brokers,\\n\\nTo progress the submission for Kestrel Distribution Inc, could you please clarify the following items:\\n\\n1) Total Insured Value – Application (Kestrel_Application.pdf) vs Schedule of Values (Kestrel_Schedule_of_Values.xlsx) vs Broker Note (Kestrel_Broker_Note.pdf):\\n   - The application and broker note show a TIV of $9,600,000, while the Schedule of Values totals $13,600,000.\\n   - Please confirm the correct TIV for this submission and, if needed, provide an updated/consistent application and/or schedule.\\n\\n2) Locations 2 and 3 – Schedule of Values (Kestrel_Schedule_of_Values.xlsx):\\n   - Locations listed as “715 Rail Yard Road” and “715 Rail Yard Rd” appear to be the same address.\\n   - Please confirm whether these are duplicate entries, and advise which entry should be removed or how values should be combined.\\n\\n3) Location details – City value (Kestrel_Schedule_of_Values.xlsx / related location documentation):\\n   - Please confirm the correct city for the affected location where “Nashville” appears, and provide corrected documentation if applicable.\\n\\nThank you,\\nTarnfield Submissions Team\"}",
+  "findings": [
+   {
+    "id": 477,
+    "colour": "GREY",
+    "criterion": "Values not confirmed at their source",
+    "explanation": "1 extracted value(s) do not match the cited line or cell: city \"Nashville\".",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 478,
+    "colour": "YELLOW",
+    "criterion": "Total Insured Value (TIV) differs between property schedule and application/broker note",
+    "explanation": "The property schedule shows a total insured value of 13,600,000, while the application and broker note both state $9,600,000. These are different totals for the same submission.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 479,
+    "colour": "YELLOW",
+    "criterion": "Locations 2 and 3 look like the same property",
+    "explanation": "\"715 Rail Yard Road\" and \"715 Rail Yard Rd\" are both scheduled. Both are counted for now.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 480,
+    "colour": "RED",
+    "criterion": "Application TIV does not match the property schedule",
+    "explanation": "The application states $9,600,000; the schedule adds to $13,600,000, a difference of $4,000,000. The figures fall in different authority bands.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 481,
+    "colour": "RED",
+    "criterion": "Another document (D2) states a different TIV",
+    "explanation": "It states $9,600,000; the schedule adds to $13,600,000. The figures fall in different authority bands.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 482,
+    "colour": "GREEN",
+    "criterion": "Claim count (five years)",
+    "explanation": "Three claims or fewer. 2 claim(s) in the last five years.",
+    "exception": false,
+    "rule": "CLM-101"
+   },
+   {
+    "id": 483,
+    "colour": "GREEN",
+    "criterion": "Largest claim",
+    "explanation": "No claim above $250,000. Largest: KD-2201, $32,000.",
+    "exception": false,
+    "rule": "CLM-103"
+   },
+   {
+    "id": 484,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 1",
+    "explanation": "Steel frame / non-combustible metal: eligible. Document says \"Steel frame\".",
+    "exception": false,
+    "rule": "CON-103"
+   },
+   {
+    "id": 485,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 2",
+    "explanation": "Steel frame / non-combustible metal: eligible. Document says \"Steel frame\".",
+    "exception": false,
+    "rule": "CON-103"
+   },
+   {
+    "id": 486,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 3",
+    "explanation": "Steel frame / non-combustible metal: eligible. Document says \"Steel frame\".",
+    "exception": false,
+    "rule": "CON-103"
+   },
+   {
+    "id": 487,
+    "colour": "GREEN",
+    "criterion": "Signed application form",
+    "explanation": "Signed application form received.",
+    "exception": false,
+    "rule": "DOC-101"
+   },
+   {
+    "id": 488,
+    "colour": "GREEN",
+    "criterion": "Property schedule with insured values",
+    "explanation": "Property schedule with insured values received.",
+    "exception": false,
+    "rule": "DOC-102"
+   },
+   {
+    "id": 489,
+    "colour": "GREEN",
+    "criterion": "Claims history for five years",
+    "explanation": "Claims history for five years received.",
+    "exception": false,
+    "rule": "DOC-103"
+   },
+   {
+    "id": 490,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 1",
+    "explanation": "State is eligible. Document says \"IN\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 491,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 2",
+    "explanation": "State is eligible. Document says \"TN\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 492,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 3",
+    "explanation": "State is eligible. Document says \"TN\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 493,
+    "colour": "GREEN",
+    "criterion": "GL occurrence limit",
+    "explanation": "Occurrence limit within $1 million. Requested: $1,000,000.",
+    "exception": false,
+    "rule": "GLX-101"
+   },
+   {
+    "id": 494,
+    "colour": "GREEN",
+    "criterion": "GL aggregate limit",
+    "explanation": "Aggregate limit within $2 million. Requested: $2,000,000.",
+    "exception": false,
+    "rule": "GLX-103"
+   },
+   {
+    "id": 495,
+    "colour": "GREEN",
+    "criterion": "Hazardous materials",
+    "explanation": "No hazardous materials reported. Application states hazardous materials stored or used: No.",
+    "exception": false,
+    "rule": "GLX-201"
+   },
+   {
+    "id": 496,
+    "colour": "GREEN",
+    "criterion": "Industry eligibility – Warehousing and distribution of packaged household goods and paper products.",
+    "explanation": "Warehousing of ordinary, non-hazardous goods: eligible. Operations are described as warehousing/distribution and the schedule lists occupancy as Warehouse.",
+    "exception": false,
+    "rule": "IND-105"
+   },
+   {
+    "id": 497,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 1",
+    "explanation": "Built in 1980 or later. Built in 2011.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 498,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 2",
+    "explanation": "Built in 1980 or later. Built in 2004.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 499,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 3",
+    "explanation": "Built in 1980 or later. Built in 2004.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 500,
+    "colour": "GREEN",
+    "criterion": "Fire protection – Location 1",
+    "explanation": "Automatic sprinklers throughout. Document says \"Yes\".",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 501,
+    "colour": "GREEN",
+    "criterion": "Fire protection – Location 2",
+    "explanation": "Automatic sprinklers throughout. Document says \"Yes\".",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 502,
+    "colour": "GREEN",
+    "criterion": "Fire protection – Location 3",
+    "explanation": "Automatic sprinklers throughout. Document says \"Yes\".",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 503,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 1",
+    "explanation": "Location value within $40 million. Location value $8,000,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 504,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 2",
+    "explanation": "Location value within $40 million. Location value $4,400,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 505,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 3",
+    "explanation": "Location value within $40 million. Location value $1,200,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 506,
+    "colour": "GREY",
+    "criterion": "Slip-and-fall exposure at loading docks (prior GL claim)",
+    "explanation": "A prior GL claim involved a visitor slip at the loading dock, incurred $32,000 and closed, indicating potential premises/housekeeping or pedestrian/vehicle interface hazards at docks.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 507,
+    "colour": "GREY",
+    "criterion": "Forklift operations and racking impact exposure (prior property claim)",
+    "explanation": "A prior property claim involved forklift damage to racking, incurred $21,500 and closed, suggesting exposure to material handling equipment impacts and potential secondary collapse/product damage risk.",
+    "exception": false,
+    "rule": ""
+   }
+  ]
+ }
+]

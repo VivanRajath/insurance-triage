@@ -73,7 +73,7 @@ export type Tiv = {
   review: { by: string; reason: string; at: string; lines: { label: string; amount: string; included: boolean; note: string }[] } | null;
 };
 export type Execution = {
-  id: number; agent_key: string; target: string; status: string; live: boolean; platform: string; lyzr_agent_id: string; session_id: string; model: string;
+  id: number; agent_key: string; target: string; status: string; live: boolean; platform: string; recorded_at: string | null; lyzr_agent_id: string; session_id: string; model: string;
   attempts: { attempt: number; ok: boolean; error: string; ms: number }[]; output: Record<string, unknown> | null; error: string; started_at: string; duration_ms: number;
   input_text?: string; raw_output?: string;
 };

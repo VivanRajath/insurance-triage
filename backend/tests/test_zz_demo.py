@@ -73,3 +73,60 @@ def test_daily_limit(cfg, flow, monkeypatch):
     monkeypatch.setattr(cfg, "demo_mode", False)
     assert flow.c["assistant"].post(f"/api/submissions/{d['id']}/assess").status_code == 200
     flow.wait(d["id"])
+
+
+def test_samples_load_once_from_saved_live_replies(cfg, stub, clients, monkeypatch):
+    """The figures are those in the README, which came from the live runs."""
+    import json
+    import time
+
+    from app import demo
+    from app.db import SessionLocal
+    from app.models import AgentExecution, Assessment, Finding, Submission, TivCalculation
+    monkeypatch.setattr(cfg, "demo_max_runs_per_day", 0)  # saved replies cost nothing, so the limit does not apply
+    with SessionLocal() as db:  # other tests in this database upload the same files
+        first = db.query(Submission).count() + 1
+        monkeypatch.setattr(demo, "file_hashes", (lambda real, old: lambda f: real(f) if not old else ["not here yet"])(demo.file_hashes, first > 1))
+    calls = len(stub.calls)
+    demo.load_samples()
+
+    def loaded(db):
+        return db.query(Assessment).filter_by(trigger=demo.SAMPLE_TRIGGER).order_by(Assessment.id).all()
+    for _ in range(300):
+        with SessionLocal() as db:
+            if all(a.status != "running" for a in loaded(db)):
+                break
+        time.sleep(0.1)
+    with SessionLocal() as db:
+        runs, got = loaded(db), []
+        for a in runs:
+            t = db.query(TivCalculation).filter_by(assessment_id=a.id).one()
+            colours = [f.colour for f in db.query(Finding).filter_by(assessment_id=a.id) if f.is_exception]
+            yellow = db.query(Finding).filter_by(assessment_id=a.id, colour="YELLOW").count()
+            got.append((a.status, int(t.application_tiv), int(t.schedule_calculated_tiv), len(colours), yellow))
+        assert got == [("complete", 8_450_000, 8_450_000, 0, 0), ("complete", 9_600_000, 13_600_000, 0, 2), ("complete", 6_900_000, 6_900_000, 8, 0),
+                       ("complete", 4_150_000, 4_150_000, 0, 5), ("complete", 72_500_000, 72_500_000, 0, 0)]
+        ex = db.query(AgentExecution).filter(AgentExecution.assessment_id.in_([a.id for a in runs])).all()
+        assert len(ex) == 44 and all(e.recorded_at and e.platform == "lyzr" and e.started_at == e.recorded_at for e in ex)
+        for a in runs:  # every finding the summary cites exists here
+            sid = a.submission_id
+            d = clients["underwriter"].get(f"/api/submissions/{sid}").json()
+            ids = {f["id"] for f in d["findings"]}
+            assert d["recommendation"]["key_points"] and all(set(p["finding_ids"]) <= ids for p in d["recommendation"]["key_points"])
+        replies = {f.name: {(r["agent_key"], r["target"]): r for r in json.loads(f.read_text(encoding="utf-8"))} for f in sorted(demo.RECORDED.iterdir())}
+        same = [e.input_sha256 == list(replies.values())[runs.index(next(a for a in runs if a.id == e.assessment_id))][(e.agent_key, e.target)]["input_sha256"]
+                for e in ex if e.agent_key != "summary"]
+        assert all(same)  # each agent was asked exactly this in the live run
+    assert len(stub.calls) == calls  # no agent was called
+    monkeypatch.undo()
+    demo.load_samples()  # a restart
+    with SessionLocal() as db:
+        assert len(loaded(db)) == 5
+
+
+def test_saved_reply_is_refused_for_a_changed_document():
+    from app.agents.definitions import AGENTS
+    from app.agents.recorded import SavedReplies
+    from app.demo import RECORDED
+    r = SavedReplies(next(RECORDED.glob("1-*"))).run(AGENTS["extraction"], 'DOCUMENT D1: "other.pdf"', "D1")
+    assert r.status == "failed" and r.output is None and "different text" in r.error

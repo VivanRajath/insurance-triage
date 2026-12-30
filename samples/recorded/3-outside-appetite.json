@@ -1,0 +1,353 @@
+[
+ {
+  "agent_key": "extraction",
+  "target": "D1",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-49583dba-a245-4287-b6ec-35d9138f8c63",
+  "recorded_at": "2026-12-31T04:02:54.852164+05:30",
+  "duration_ms": 8296,
+  "attempts": [
+   {
+    "ms": 8296,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "243bbae99adaf6677119ad52b102d1729e2ecec7a66f9be1532ce7fc188b4775",
+  "raw_output": "{\"document_type\":\"application\",\"document_type_reason\":\"Titled \\\"Commercial Insurance Application\\\" and contains applicant, operations, coverage requested, premises, and prior losses sections.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Verdant Coatings and Solvents Co\",\"source_ref\":\"D1:p1:l4\",\"confidence\":0.99},{\"name\":\"mailing_address\",\"value\":\"95 Industrial Loop, Akron, OH 44306\",\"source_ref\":\"D1:p1:l5\",\"confidence\":0.99},{\"name\":\"fein\",\"value\":\"00-7713302\",\"source_ref\":\"D1:p1:l6\",\"confidence\":0.99},{\"name\":\"years_in_business\",\"value\":\"9\",\"source_ref\":\"D1:p1:l7\",\"confidence\":0.99},{\"name\":\"employees\",\"value\":\"48\",\"source_ref\":\"D1:p1:l8\",\"confidence\":0.99},{\"name\":\"annual_revenue\",\"value\":\"$16,500,000\",\"source_ref\":\"D1:p1:l9\",\"confidence\":0.99},{\"name\":\"effective_date\",\"value\":\"2027-03-01\",\"source_ref\":\"D1:p1:l10\",\"confidence\":0.99},{\"name\":\"industry\",\"value\":\"Industrial coatings manufacturing\",\"source_ref\":\"D1:p1:l12\",\"confidence\":0.99},{\"name\":\"naics_code\",\"value\":\"325510\",\"source_ref\":\"D1:p1:l13\",\"confidence\":0.99},{\"name\":\"operations\",\"value\":\"Blends and processes solvents, resins and pigments to manufacture industrial coatings.\",\"source_ref\":\"D1:p1:l14\",\"confidence\":0.99},{\"name\":\"hazardous_materials\",\"value\":\"Yes - bulk solvents, approximately 12,000 gallons\",\"source_ref\":\"D1:p1:l16\",\"confidence\":0.99},{\"name\":\"gl_occurrence_limit\",\"value\":\"$2,000,000\",\"source_ref\":\"D1:p1:l18\",\"confidence\":0.99},{\"name\":\"gl_aggregate_limit\",\"value\":\"$4,000,000\",\"source_ref\":\"D1:p1:l19\",\"confidence\":0.99},{\"name\":\"valuation_basis\",\"value\":\"Replacement cost\",\"source_ref\":\"D1:p1:l20\",\"confidence\":0.99},{\"name\":\"total_insured_value\",\"value\":\"$6,900,000\",\"source_ref\":\"D1:p1:l21\",\"confidence\":0.99},{\"name\":\"fire_protection\",\"value\":\"Sprinklers in the production area only. Offices are not protected.\",\"source_ref\":\"D1:p2:l5\",\"confidence\":0.99},{\"name\":\"loss_statement\",\"value\":\"Two claims in the last five years.\",\"source_ref\":\"D1:p2:l7\",\"confidence\":0.99},{\"name\":\"loss_period\",\"value\":\"the last five years\",\"source_ref\":\"D1:p2:l7\",\"confidence\":0.9}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"95 Industrial Loop, Akron, OH\",\"source_ref\":\"D1:p2:l4\",\"confidence\":0.99}]}],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D2",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-5d803f83-9d13-4270-8f4b-64b5fb026bcf",
+  "recorded_at": "2026-12-31T04:02:59.253324+05:30",
+  "duration_ms": 3906,
+  "attempts": [
+   {
+    "ms": 3906,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "6435c372c385c003e38565f2d34203c9a964517fbfb214831c41d884f3024145",
+  "raw_output": "{\"document_type\":\"broker_note\",\"document_type_reason\":\"The document is titled \\\"Broker Covering Note\\\" and provides a broker submission summary with sender/broker details and risk description.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Verdant Coatings and Solvents Co\",\"source_ref\":\"D2:p1:l4\",\"confidence\":0.98},{\"name\":\"industry\",\"value\":\"Verdant is a paint maker with a strong local reputation. We would describe the risk as light manufacturing.\",\"source_ref\":\"D2:p1:l5\",\"confidence\":0.86},{\"name\":\"operations\",\"value\":\"Verdant is a paint maker with a strong local reputation. We would describe the risk as light manufacturing.\",\"source_ref\":\"D2:p1:l5\",\"confidence\":0.86},{\"name\":\"broker_name\",\"value\":\"Priya Raman, Account Executive\",\"source_ref\":\"D2:p1:l7\",\"confidence\":0.98},{\"name\":\"broker_contact\",\"value\":\"Harbor Ridge Insurance Brokers | submissions@harborridge.example\",\"source_ref\":\"D2:p1:l2\",\"confidence\":0.98}],\"locations\":[],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D3",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-65acc366-25af-46e9-8715-0ae2677dcc33",
+  "recorded_at": "2026-12-31T04:02:56.388327+05:30",
+  "duration_ms": 6780,
+  "attempts": [
+   {
+    "ms": 6780,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "85b79cb0174176f62bc74dae3a2c479aa4146859190cccf7e2d3a7096f66ca59",
+  "raw_output": "{\"document_type\":\"loss_history\",\"document_type_reason\":\"The document is titled \\\"Loss Run Report\\\" and lists claims with dates of loss, lines, statuses, and paid/reserved/incurred amounts.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Verdant Coatings and Solvents Co\",\"source_ref\":\"D3:p1:l2\",\"confidence\":0.98},{\"name\":\"loss_period\",\"value\":\"2021-12-01 to 2026-12-01 (5 years)\",\"source_ref\":\"D3:p1:l3\",\"confidence\":0.96},{\"name\":\"loss_statement\",\"value\":\"Claims\",\"source_ref\":\"D3:p1:l5\",\"confidence\":0.72}],\"locations\":[],\"claims\":[{\"claim_no\":\"VC-3090\",\"attributes\":[{\"name\":\"date_of_loss\",\"value\":\"2022-05-27\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.98},{\"name\":\"line\",\"value\":\"Property\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.97},{\"name\":\"description\",\"value\":\"Fire in mixing room\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.97},{\"name\":\"status\",\"value\":\"Closed\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.97},{\"name\":\"paid\",\"value\":\"$310,000\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.98},{\"name\":\"reserved\",\"value\":\"$0\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.98},{\"name\":\"incurred\",\"value\":\"$310,000\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.98}]},{\"claim_no\":\"VC-3322\",\"attributes\":[{\"name\":\"date_of_loss\",\"value\":\"2025-02-11\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.98},{\"name\":\"line\",\"value\":\"GL\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.97},{\"name\":\"description\",\"value\":\"Solvent vapor complaint\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.97},{\"name\":\"status\",\"value\":\"Open\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.97},{\"name\":\"paid\",\"value\":\"$12,000\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.98},{\"name\":\"reserved\",\"value\":\"$45,000\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.98},{\"name\":\"incurred\",\"value\":\"$57,000\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.98}]}],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D4",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-3d9a9f3c-9340-44f4-9d22-0139bc48223b",
+  "recorded_at": "2026-12-31T04:02:57.036879+05:30",
+  "duration_ms": 6141,
+  "attempts": [
+   {
+    "ms": 6141,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "474abb84e1ef46eb7cb688ab34e2727e2662a791e47575b7c1f1c82ebdf7f20b",
+  "raw_output": "{\"document_type\":\"property_schedule\",\"document_type_reason\":\"The document is titled \\\"Statement of Values\\\" and lists insured property values by location with a schedule total (Schedule TIV).\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Verdant Coatings and Solvents Co\",\"source_ref\":\"D4:Schedule of Values!A1\",\"confidence\":0.98},{\"name\":\"valuation_basis\",\"value\":\"replacement cost\",\"source_ref\":\"D4:Schedule of Values!A2\",\"confidence\":0.93},{\"name\":\"total_insured_value\",\"value\":\"6900000\",\"source_ref\":\"D4:Schedule of Values!L6\",\"confidence\":0.98}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"95 Industrial Loop\",\"source_ref\":\"D4:Schedule of Values!B5\",\"confidence\":0.99},{\"name\":\"city\",\"value\":\"Akron\",\"source_ref\":\"D4:Schedule of Values!C5\",\"confidence\":0.99},{\"name\":\"state\",\"value\":\"OH\",\"source_ref\":\"D4:Schedule of Values!D5\",\"confidence\":0.99},{\"name\":\"occupancy\",\"value\":\"Coatings production\",\"source_ref\":\"D4:Schedule of Values!E5\",\"confidence\":0.98},{\"name\":\"construction\",\"value\":\"Joisted masonry\",\"source_ref\":\"D4:Schedule of Values!F5\",\"confidence\":0.98},{\"name\":\"year_built\",\"value\":\"1974\",\"source_ref\":\"D4:Schedule of Values!G5\",\"confidence\":0.98},{\"name\":\"sprinklered\",\"value\":\"Partial\",\"source_ref\":\"D4:Schedule of Values!H5\",\"confidence\":0.98},{\"name\":\"building_value\",\"value\":\"4100000\",\"source_ref\":\"D4:Schedule of Values!I5\",\"confidence\":0.99},{\"name\":\"contents_value\",\"value\":\"2000000\",\"source_ref\":\"D4:Schedule of Values!J5\",\"confidence\":0.99},{\"name\":\"business_income_value\",\"value\":\"800000\",\"source_ref\":\"D4:Schedule of Values!K5\",\"confidence\":0.99},{\"name\":\"stated_total\",\"value\":\"6900000\",\"source_ref\":\"D4:Schedule of Values!L5\",\"confidence\":0.99}]}],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "validation",
+  "target": "",
+  "agent_version": "1.0.0+47da29d0bef6",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571495ac5d1c14173a33b",
+  "session_id": "tarnfield-3cc5c305-c1b4-4ebc-821f-8494213f29a8",
+  "recorded_at": "2026-12-31T04:03:24.260831+05:30",
+  "duration_ms": 2078,
+  "attempts": [
+   {
+    "ms": 2078,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "636136a9a72817937449e3ac917f6474eee6a808a3ad1b2fe712edc17f2b7e56",
+  "raw_output": "{\"discrepancies\":[],\"overall_comment\":\"No contradictions found across the documents. Company name, valuation basis, TIV, location, and loss history details are consistent (differences are either formatting or level of detail only).\"}"
+ },
+ {
+  "agent_key": "tiv",
+  "target": "",
+  "agent_version": "1.0.0+37a147694aab",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571496f8f56449fb91574",
+  "session_id": "tarnfield-23c6b46e-8cf4-424f-bb92-78d3dad7f882",
+  "recorded_at": "2026-12-31T04:03:22.345833+05:30",
+  "duration_ms": 4000,
+  "attempts": [
+   {
+    "ms": 4000,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "42c34858189270de8ae1d54572d02545b15d1f33cdad9bece840a480a0a0e8df",
+  "raw_output": "{\"explanation\":\"The calculation uses the property schedule amounts for the single scheduled location at 95 Industrial Loop, Akron, OH. For Location 1, the schedule shows Building 4,100,000 (D4:Schedule of Values!I5) + Contents 2,000,000 (D4:Schedule of Values!J5) + Business Income 800,000 (D4:Schedule of Values!K5), which equals a calculated location total of 6,900,000. This matches the schedule’s stated total for the location (D4:Schedule of Values!L5).\\n\\nThe schedule total insured value shown on the schedule is also 6,900,000 (D4:Schedule of Values!L6). The application total insured value is $6,900,000 (D1:p1:l21). These totals match, and the valuation basis is consistent (Replacement cost on the application (D1:p1:l20) and replacement cost on the schedule (D4:Schedule of Values!A2)).\",\"observations\":[]}"
+ },
+ {
+  "agent_key": "appetite",
+  "target": "",
+  "agent_version": "1.0.0+5e06d665a216",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714b36133f35b6489c86",
+  "session_id": "tarnfield-e050e767-fb06-4ee4-a62a-4371ee9c46a6",
+  "recorded_at": "2026-12-31T04:03:19.288830+05:30",
+  "duration_ms": 7061,
+  "attempts": [
+   {
+    "ms": 7061,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "ca82ad261de1bbbbcc678968b629a2267e76de37f62aa5baaf6d0cfc2398d616",
+  "raw_output": "{\"operations\":[{\"description\":\"Blends and processes solvents, resins and pigments to manufacture industrial coatings (paint/coatings manufacturing).\",\"industry_code\":\"chemical_processing\",\"evidence_refs\":[\"D1:p1:l14\",\"D2:p1:l5\",\"D1:p1:l12\"],\"confidence\":0.93,\"reasoning\":\"The operation explicitly involves blending and processing solvents/resins/pigments to manufacture coatings, which fits chemical processing/blending/manufacturing rather than standard assembly-type manufacturing.\"}],\"locations\":[{\"location_key\":\"D4#1\",\"state_code\":\"OH\",\"construction_code\":\"joisted_masonry\",\"sprinklered\":\"partial\",\"evidence_refs\":[\"D4:Schedule of Values!D5\",\"D4:Schedule of Values!F5\",\"D4:Schedule of Values!H5\",\"D1:p2:l5\"],\"confidence\":0.95,\"reasoning\":\"State shown as OH on the property schedule. Construction is stated as joisted masonry. Sprinklers are stated as partial/production area only, so not throughout.\"}],\"hazardous_materials\":\"yes\",\"hazardous_materials_refs\":[\"D1:p1:l16\"],\"hazardous_materials_reasoning\":\"Application states hazardous materials are used/stored: bulk solvents approximately 12,000 gallons.\",\"triggered_rules\":[{\"rule_code\":\"IND-301\",\"explanation\":\"Chemical processing, blending or manufacturing is outside appetite; the operation blends/processes solvents, resins and pigments to make industrial coatings.\",\"evidence_refs\":[\"D1:p1:l14\",\"D1:p1:l12\"]},{\"rule_code\":\"GLX-202\",\"explanation\":\"Storage/use of hazardous materials beyond retail/cleaning quantities must be referred; application states bulk solvents (~12,000 gallons).\",\"evidence_refs\":[\"D1:p1:l16\"]},{\"rule_code\":\"CON-201\",\"explanation\":\"Joisted masonry buildings are restricted and must be referred.\",\"evidence_refs\":[\"D4:Schedule of Values!F5\"]},{\"rule_code\":\"PRP-202\",\"explanation\":\"Building without automatic sprinklers throughout must be referred; documents indicate partial sprinklers only.\",\"evidence_refs\":[\"D4:Schedule of Values!H5\",\"D1:p2:l5\"]},{\"rule_code\":\"PRP-102\",\"explanation\":\"Buildings constructed before 1980 must be referred; year built is 1974.\",\"evidence_refs\":[\"D4:Schedule of Values!G5\"]}]}"
+ },
+ {
+  "agent_key": "risk",
+  "target": "",
+  "agent_version": "1.0.0+b041449b7b01",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714c6f8f56449fb91576",
+  "session_id": "tarnfield-5a7a4ba4-a924-4f3c-a0bd-1dc6c3ea51d7",
+  "recorded_at": "2026-12-31T04:03:16.434147+05:30",
+  "duration_ms": 9921,
+  "attempts": [
+   {
+    "ms": 9921,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "87d2d9462ce664c45db3241feedc3ae50cf2ee1e22194d526dc5f40f0f9e2afd",
+  "raw_output": "{\"claims_summary\":\"Loss history provided for 2021-12-01 to 2026-12-01 shows two claims. One property fire in the mixing room on 2022-05-27 is closed with $310,000 incurred (paid $310,000). One GL claim for a solvent vapor complaint on 2025-02-11 remains open with $57,000 incurred (paid $12,000; reserve $45,000).\",\"risk_factors\":[{\"category\":\"property\",\"title\":\"Prior fire loss in mixing room at coatings plant\",\"explanation\":\"A fire occurred in the mixing room and resulted in a $310,000 property loss.\",\"evidence_refs\":[\"D3:p1:l7\"],\"further_assessment\":\"Confirm cause of loss, corrective actions taken (process/electrical/housekeeping), and whether any changes were made to mixing operations or fire protection following the event.\"},{\"category\":\"property\",\"title\":\"Partial sprinkler protection (production area only; offices unprotected)\",\"explanation\":\"Fire protection is limited to sprinklers in the production area, and offices are not protected; the property schedule also indicates the location is only partially sprinklered.\",\"evidence_refs\":[\"D1:p2:l5\",\"D4:Schedule of Values!H5\"],\"further_assessment\":\"Obtain details of sprinkler coverage by area (including offices and storage), system type/water supply, inspection/testing/maintenance records, and any plans to expand coverage.\"},{\"category\":\"operations\",\"title\":\"Hazardous materials—bulk solvent storage (~12,000 gallons)\",\"explanation\":\"The insured reports hazardous materials, including bulk solvents of approximately 12,000 gallons, in connection with solvent/resin/pigment blending operations.\",\"evidence_refs\":[\"D1:p1:l14\",\"D1:p1:l16\"],\"further_assessment\":\"Request a breakdown of solvent types/flash points, storage method/locations, containment and ventilation controls, transfer procedures, and any fire protection specific to solvent storage/handling.\"},{\"category\":\"general_liability\",\"title\":\"Open GL claim alleging solvent vapor issue\",\"explanation\":\"A GL claim described as a solvent vapor complaint is still open with $57,000 incurred.\",\"evidence_refs\":[\"D3:p1:l8\"],\"further_assessment\":\"Clarify allegation details (neighbor/employee/customer), location/source of vapor, remediation and controls implemented (ventilation/capture), and expected remaining exposure/reserve rationale.\"},{\"category\":\"property\",\"title\":\"Older building (1974) with joisted masonry construction\",\"explanation\":\"The primary location is a joisted masonry building built in 1974.\",\"evidence_refs\":[\"D4:Schedule of Values!F5\",\"D4:Schedule of Values!G5\"],\"further_assessment\":\"Confirm condition and upgrades (roof, wiring, heating), preventative maintenance practices, and any recent inspections or recommendations related to the building systems.\"}]}"
+ },
+ {
+  "agent_key": "summary",
+  "target": "",
+  "agent_version": "1.0.0+326a758944cf",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714d4641443cf95cb03d",
+  "session_id": "tarnfield-90851cc8-f334-4b34-bbcd-485205bc8576",
+  "recorded_at": "2026-12-31T04:03:26.397009+05:30",
+  "duration_ms": 10780,
+  "attempts": [
+   {
+    "ms": 10780,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "51e06b1b8d0a65253ac67aadd12f900e1c52fbfc1ece7cf9c45379a7262d4290",
+  "raw_output": "{\"headline\":\"Mandatory referral required due to multiple appetite exceptions including chemical processing/blending operations, hazardous bulk solvent storage, and several property/GL limit issues.\",\"executive_summary\":\"Exceptions/conflicts: Multiple RED appetite exceptions are present, including industry outside appetite (chemical processing/blending/manufacturing), hazardous materials with bulk solvents (~12,000 gallons), restricted joisted masonry construction, building built in 1974, partial sprinklering, and requested GL limits above guidelines (occurrence $2M; aggregate $4M). Largest prior claim is $310,000, above threshold. Missing information: No specific missing items were flagged in the findings set. In order: TIV is reconciled at $6,900,000 across application and schedule; required documents (signed application, schedule of values, and 5-year loss history) are received; claim count is within tolerance (2 claims in five years) and the state (OH) is eligible.\",\"key_points\":[{\"text\":\"Industry description indicates chemical processing/blending/manufacturing of solvents/resins/pigments for coatings, which is outside appetite.\",\"finding_ids\":[519,525]},{\"text\":\"Hazardous materials are reported, including bulk solvent storage of approximately 12,000 gallons.\",\"finding_ids\":[518,525]},{\"text\":\"Property risk characteristics include joisted masonry construction, built in 1974, and only partial sprinkler protection (production area only; offices unprotected).\",\"finding_ids\":[511,520,521,524,527]},{\"text\":\"Loss experience includes a largest claim of $310,000 (fire in mixing room) and an open GL claim related to solvent vapor (incurred $57,000).\",\"finding_ids\":[510,523,526]},{\"text\":\"Requested GL limits exceed guidelines (Occurrence $2,000,000; Aggregate $4,000,000).\",\"finding_ids\":[516,517]},{\"text\":\"TIV and documentation are in order: TIV reconciled at $6,900,000 and key documents received; claim count is 2 in five years and location state is eligible (OH).\",\"finding_ids\":[508,512,513,514,509,515,522]}],\"missing_information\":[],\"recommended_action\":\"mandatory_referral\",\"rationale\":\"appetite_exception_exists is true and multiple findings are marked exception=true (industry, hazardous materials, construction/age/sprinklers, GL limits, and largest claim), so the next step is mandatory referral for underwriter review.\",\"clarification_needed\":false,\"clarification_subject\":\"\",\"clarification_body\":\"\"}",
+  "findings": [
+   {
+    "id": 508,
+    "colour": "GREEN",
+    "criterion": "TIV agreement",
+    "explanation": "The application, the schedule total and the schedule rows agree at $6,900,000.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 509,
+    "colour": "GREEN",
+    "criterion": "Claim count (five years)",
+    "explanation": "Three claims or fewer. 2 claim(s) in the last five years.",
+    "exception": false,
+    "rule": "CLM-101"
+   },
+   {
+    "id": 510,
+    "colour": "RED",
+    "criterion": "Largest claim",
+    "explanation": "A claim above $250,000. Largest: VC-3090, $310,000.",
+    "exception": true,
+    "rule": "CLM-104"
+   },
+   {
+    "id": 511,
+    "colour": "RED",
+    "criterion": "Building type – Location 1",
+    "explanation": "Joisted masonry: restricted. Document says \"Joisted masonry\".",
+    "exception": true,
+    "rule": "CON-201"
+   },
+   {
+    "id": 512,
+    "colour": "GREEN",
+    "criterion": "Signed application form",
+    "explanation": "Signed application form received.",
+    "exception": false,
+    "rule": "DOC-101"
+   },
+   {
+    "id": 513,
+    "colour": "GREEN",
+    "criterion": "Property schedule with insured values",
+    "explanation": "Property schedule with insured values received.",
+    "exception": false,
+    "rule": "DOC-102"
+   },
+   {
+    "id": 514,
+    "colour": "GREEN",
+    "criterion": "Claims history for five years",
+    "explanation": "Claims history for five years received.",
+    "exception": false,
+    "rule": "DOC-103"
+   },
+   {
+    "id": 515,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 1",
+    "explanation": "State is eligible. Document says \"OH\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 516,
+    "colour": "RED",
+    "criterion": "GL occurrence limit",
+    "explanation": "Occurrence limit above $1 million. Requested: $2,000,000.",
+    "exception": true,
+    "rule": "GLX-102"
+   },
+   {
+    "id": 517,
+    "colour": "RED",
+    "criterion": "GL aggregate limit",
+    "explanation": "Aggregate limit above $2 million. Requested: $4,000,000.",
+    "exception": true,
+    "rule": "GLX-104"
+   },
+   {
+    "id": 518,
+    "colour": "RED",
+    "criterion": "Hazardous materials",
+    "explanation": "Hazardous materials present. Application states hazardous materials are used/stored: bulk solvents approximately 12,000 gallons.",
+    "exception": true,
+    "rule": "GLX-202"
+   },
+   {
+    "id": 519,
+    "colour": "RED",
+    "criterion": "Industry eligibility – Blends and processes solvents, resins and pigments to manufacture industrial coa",
+    "explanation": "Chemical processing, blending or manufacturing: outside appetite. The operation explicitly involves blending and processing solvents/resins/pigments to manufacture coatings, which fits chemical processing/blending/manufacturing rather than standard assembly-type manufacturing.",
+    "exception": true,
+    "rule": "IND-301"
+   },
+   {
+    "id": 520,
+    "colour": "RED",
+    "criterion": "Building age – Location 1",
+    "explanation": "Built before 1980. Built in 1974.",
+    "exception": true,
+    "rule": "PRP-102"
+   },
+   {
+    "id": 521,
+    "colour": "RED",
+    "criterion": "Fire protection – Location 1",
+    "explanation": "Not fully sprinklered. Document says \"Partial\".",
+    "exception": true,
+    "rule": "PRP-202"
+   },
+   {
+    "id": 522,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 1",
+    "explanation": "Location value within $40 million. Location value $6,900,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 523,
+    "colour": "GREY",
+    "criterion": "Prior fire loss in mixing room at coatings plant",
+    "explanation": "A fire occurred in the mixing room and resulted in a $310,000 property loss.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 524,
+    "colour": "GREY",
+    "criterion": "Partial sprinkler protection (production area only; offices unprotected)",
+    "explanation": "Fire protection is limited to sprinklers in the production area, and offices are not protected; the property schedule also indicates the location is only partially sprinklered.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 525,
+    "colour": "GREY",
+    "criterion": "Hazardous materials—bulk solvent storage (~12,000 gallons)",
+    "explanation": "The insured reports hazardous materials, including bulk solvents of approximately 12,000 gallons, in connection with solvent/resin/pigment blending operations.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 526,
+    "colour": "GREY",
+    "criterion": "Open GL claim alleging solvent vapor issue",
+    "explanation": "A GL claim described as a solvent vapor complaint is still open with $57,000 incurred.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 527,
+    "colour": "GREY",
+    "criterion": "Older building (1974) with joisted masonry construction",
+    "explanation": "The primary location is a joisted masonry building built in 1974.",
+    "exception": false,
+    "rule": ""
+   }
+  ]
+ }
+]

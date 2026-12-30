@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ClarificationPane, DecisionPane, History, TivPane } from "@/components/workspace/actions";
 import { Agents, Assessment, Facts, Summary } from "@/components/workspace/review";
 import { Viewer, type View } from "@/components/workspace/viewer";
-import { api, day, useApi, type Detail } from "@/lib/api";
+import { api, day, useApi, when, type Detail } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const TABS = [["summary", "Summary"], ["facts", "Extracted data"], ["assessment", "Assessment"], ["tiv", "TIV"], ["clarification", "Clarification"], ["decision", "Decision"], ["agents", "Agents"], ["history", "History"]] as const;
@@ -68,6 +68,7 @@ export default function Workspace() {
           {d.assessment?.status === "partial" && <Notice tone="warn">{d.findings.some((f) => f.colour === "GREEN") ? "The written summary did not complete. The checks before it did, so their colours stand." : "Part of this assessment did not complete, so nothing is shown as green."} {d.assessment.error}</Notice>}
           {d.needs_reassessment && !isRunning && <Notice tone="warn">Documents or values changed after this assessment. Run a new assessment before deciding.</Notice>}
           {!d.is_current && d.assessment && <Notice>You are viewing assessment {d.assessment.version}. It is read-only. <button type="button" className="font-semibold text-primary underline" onClick={() => setVersion(null)}>Open the current one</button></Notice>}
+          {d.executions[0]?.recorded_at && <Notice>Sample submission. The agent replies were saved from a live run on {when(d.executions[0].recorded_at)}. The checks, totals and rules ran on this server.</Notice>}
           {d.executions.some((e) => !e.live && e.status !== "not_configured") && <Notice tone="bad">These results came from a test stub, not from real agents.</Notice>}
         </div>
       </header>

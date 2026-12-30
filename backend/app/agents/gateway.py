@@ -4,6 +4,7 @@ import time
 import uuid
 from contextlib import nullcontext
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from pydantic import BaseModel, ValidationError
 
@@ -30,6 +31,8 @@ class AgentResult:
     model: str = ""
     attempts: list = field(default_factory=list)
     duration_ms: int = 0
+    recorded_at: datetime | None = None  # only for saved replies, see recorded.py
+    agent_version: str = ""
 
 
 class BadOutput(Exception):

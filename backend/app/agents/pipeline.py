@@ -45,8 +45,8 @@ NUMERIC_OPS = {"gt", "gte", "lt", "lte", "between"}
 AGENT_TITLES = {k: a.name.removeprefix("Tarnfield ").removesuffix(" Agent") for k, a in AGENTS.items()}
 
 
-def start(assessment_id: int) -> None:
-    runner.submit(run, assessment_id)
+def start(assessment_id: int, gateway=None) -> None:
+    runner.submit(run, assessment_id, gateway)
 
 
 def run(assessment_id: int, gateway: AgentGateway | None = None) -> None:
@@ -144,14 +144,16 @@ class Pipeline:
                 lyzr_agent_id=r.lyzr_agent_id, session_id=r.session_id, model=r.model, attempts=r.attempts,
                 input_sha256=hashlib.sha256(r.input_text.encode()).hexdigest(), input_text=r.input_text,
                 raw_output=r.raw_output, output=r.output.model_dump(mode="json") if r.output else None,
-                error=r.error, duration_ms=r.duration_ms, started_at=now() - timedelta(milliseconds=r.duration_ms)))
+                error=r.error, duration_ms=r.duration_ms, recorded_at=r.recorded_at,
+                started_at=r.recorded_at or now() - timedelta(milliseconds=r.duration_ms)))
             title = AGENT_TITLES[r.agent_key] + (f" on {r.target}" if r.target else "")
             if r.status != "succeeded":
                 self.failures.append(f"{title}: {r.error}")
                 self.agent_failed = True
-            audit.record(self.db, f"agent.{r.status}", f"{title}: {r.status.replace('_', ' ')}",
+            audit.record(self.db, f"agent.{r.status}", f"{title}: {r.status.replace('_', ' ')}" + (" (saved reply from an earlier run)" if r.recorded_at else ""),
                          submission_id=self.sub.id, actor=f"agent:{r.agent_key}",
-                         data={"assessment_id": self.a.id, "platform": r.platform, "agent_version": AGENTS[r.agent_key].version,
+                         data={"assessment_id": self.a.id, "platform": r.platform, "agent_version": r.agent_version or AGENTS[r.agent_key].version,
+                               "recorded_at": r.recorded_at and r.recorded_at.isoformat(),
                                "lyzr_agent_id": r.lyzr_agent_id, "session_id": r.session_id,
                                "model": r.model, "live": r.live, "attempts": r.attempts, "error": r.error})
         self.db.commit()

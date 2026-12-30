@@ -1,0 +1,369 @@
+[
+ {
+  "agent_key": "extraction",
+  "target": "D1",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-780d9a04-0018-4445-8087-309ef54c57a6",
+  "recorded_at": "2026-12-31T03:57:48.220922+05:30",
+  "duration_ms": 12921,
+  "attempts": [
+   {
+    "ms": 12921,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "89e843d501b49dfd9355b275748877ebd55559317158a49e9b1f1ab4cfe092e5",
+  "raw_output": "{\"document_type\":\"application\",\"document_type_reason\":\"The document is titled \\\"Commercial Insurance Application\\\" and contains sections for Applicant, Operations, Coverage requested, Premises, and Prior losses.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Bluestem Office Partners LLC\",\"source_ref\":\"D1:p1:l4\",\"confidence\":0.99},{\"name\":\"mailing_address\",\"value\":\"410 Prairie Avenue, Columbus, OH 43215\",\"source_ref\":\"D1:p1:l5\",\"confidence\":0.99},{\"name\":\"fein\",\"value\":\"00-1840217\",\"source_ref\":\"D1:p1:l6\",\"confidence\":0.99},{\"name\":\"years_in_business\",\"value\":\"14\",\"source_ref\":\"D1:p1:l7\",\"confidence\":0.99},{\"name\":\"employees\",\"value\":\"62\",\"source_ref\":\"D1:p1:l8\",\"confidence\":0.99},{\"name\":\"annual_revenue\",\"value\":\"$9,800,000\",\"source_ref\":\"D1:p1:l9\",\"confidence\":0.99},{\"name\":\"effective_date\",\"value\":\"2027-02-15\",\"source_ref\":\"D1:p1:l10\",\"confidence\":0.99},{\"name\":\"industry\",\"value\":\"Professional offices\",\"source_ref\":\"D1:p1:l12\",\"confidence\":0.98},{\"name\":\"naics_code\",\"value\":\"531120\",\"source_ref\":\"D1:p1:l13\",\"confidence\":0.99},{\"name\":\"operations\",\"value\":\"Owns and manages two professional office buildings leased to accounting and\",\"source_ref\":\"D1:p1:l14\",\"confidence\":0.74},{\"name\":\"hazardous_materials\",\"value\":\"No\",\"source_ref\":\"D1:p1:l16\",\"confidence\":0.99},{\"name\":\"gl_occurrence_limit\",\"value\":\"$1,000,000\",\"source_ref\":\"D1:p1:l18\",\"confidence\":0.99},{\"name\":\"gl_aggregate_limit\",\"value\":\"$2,000,000\",\"source_ref\":\"D1:p1:l19\",\"confidence\":0.99},{\"name\":\"valuation_basis\",\"value\":\"Replacement cost\",\"source_ref\":\"D1:p1:l20\",\"confidence\":0.99},{\"name\":\"total_insured_value\",\"value\":\"$8,450,000\",\"source_ref\":\"D1:p1:l21\",\"confidence\":0.99},{\"name\":\"fire_protection\",\"value\":\"Both buildings have automatic sprinklers throughout and central station alarms.\",\"source_ref\":\"D1:p2:l6\",\"confidence\":0.98},{\"name\":\"loss_statement\",\"value\":\"One property claim in the last five years: water damage in March 2023, closed.\",\"source_ref\":\"D1:p2:l8\",\"confidence\":0.94}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"410 Prairie Avenue, Columbus, OH\",\"source_ref\":\"D1:p2:l4\",\"confidence\":0.99}]},{\"location_no\":\"2\",\"attributes\":[{\"name\":\"address\",\"value\":\"88 Mill Street, Dayton, OH\",\"source_ref\":\"D1:p2:l5\",\"confidence\":0.99}]}],\"claims\":[{\"claim_no\":\"1\",\"attributes\":[{\"name\":\"line\",\"value\":\"property\",\"source_ref\":\"D1:p2:l8\",\"confidence\":0.76},{\"name\":\"description\",\"value\":\"water damage in March 2023, closed.\",\"source_ref\":\"D1:p2:l8\",\"confidence\":0.86}]}],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D2",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-fa792758-c36c-4a45-b40f-939f81812d90",
+  "recorded_at": "2026-12-31T03:57:57.858935+05:30",
+  "duration_ms": 3297,
+  "attempts": [
+   {
+    "ms": 3297,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "6bbe69c22122c6a2b3460ef0acc0dcb5d7d2fd54a9b1e7f20842a122386a6696",
+  "raw_output": "{\"document_type\":\"broker_note\",\"document_type_reason\":\"Titled \\\"Broker Covering Note\\\" and provides submission context from a broker to an insurer regarding the insured.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Bluestem Office Partners LLC\",\"source_ref\":\"D2:p1:l4\",\"confidence\":0.98},{\"name\":\"operations\",\"value\":\"no changes in operations.\",\"source_ref\":\"D2:p1:l7\",\"confidence\":0.86},{\"name\":\"broker_name\",\"value\":\"Priya Raman, Account Executive\",\"source_ref\":\"D2:p1:l8\",\"confidence\":0.95},{\"name\":\"broker_contact\",\"value\":\"Harbor Ridge Insurance Brokers | submissions@harborridge.example\",\"source_ref\":\"D2:p1:l2\",\"confidence\":0.9}],\"locations\":[],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D3",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-086d0439-22dd-488e-8892-f54cdd510308",
+  "recorded_at": "2026-12-31T03:57:56.410945+05:30",
+  "duration_ms": 4750,
+  "attempts": [
+   {
+    "ms": 4750,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "f033c4ce5d3cd35674aa647e3c50eff7f4a815d9b8c289fac1d0cdbd9d7a1c56",
+  "raw_output": "{\"document_type\":\"loss_history\",\"document_type_reason\":\"The document is titled \\\"Loss Run Report\\\" and lists a reporting period and claim details (claim number, date of loss, line, amounts).\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Bluestem Office Partners LLC\",\"source_ref\":\"D3:p1:l2\",\"confidence\":0.99},{\"name\":\"loss_period\",\"value\":\"2021-12-01 to 2026-12-01 (5 years)\",\"source_ref\":\"D3:p1:l3\",\"confidence\":0.99},{\"name\":\"loss_statement\",\"value\":\"Total claims: 1\",\"source_ref\":\"D3:p1:l8\",\"confidence\":0.95}],\"locations\":[],\"claims\":[{\"claim_no\":\"BO-1107\",\"attributes\":[{\"name\":\"date_of_loss\",\"value\":\"2023-03-14\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"line\",\"value\":\"Property\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"description\",\"value\":\"Water damage from burst pipe\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"status\",\"value\":\"Closed\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"paid\",\"value\":\"$18,400\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"reserved\",\"value\":\"$0\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99},{\"name\":\"incurred\",\"value\":\"$18,400\",\"source_ref\":\"D3:p1:l7\",\"confidence\":0.99}]}],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "extraction",
+  "target": "D4",
+  "agent_version": "1.0.0+5ab41a5db2a9",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b356b9936133f35b6489c1b",
+  "session_id": "tarnfield-60a2319e-d307-45b8-89c3-9760b508d423",
+  "recorded_at": "2026-12-31T03:57:51.510945+05:30",
+  "duration_ms": 9655,
+  "attempts": [
+   {
+    "ms": 9655,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "206a7515e55ede9cdf30d5ecddf8213ece4ef5e17cd2dd0100f1083f7e372d05",
+  "raw_output": "{\"document_type\":\"property_schedule\",\"document_type_reason\":\"The document is titled \\\"Statement of Values\\\" and lists insured property details by location with Building Value, Contents Value, Business Income, and a Schedule TIV.\",\"fields\":[{\"name\":\"company_name\",\"value\":\"Bluestem Office Partners LLC\",\"source_ref\":\"D4:Schedule of Values!A1\",\"confidence\":0.98},{\"name\":\"valuation_basis\",\"value\":\"replacement cost\",\"source_ref\":\"D4:Schedule of Values!A2\",\"confidence\":0.95},{\"name\":\"total_insured_value\",\"value\":\"8450000\",\"source_ref\":\"D4:Schedule of Values!L7\",\"confidence\":0.98}],\"locations\":[{\"location_no\":\"1\",\"attributes\":[{\"name\":\"address\",\"value\":\"410 Prairie Avenue\",\"source_ref\":\"D4:Schedule of Values!B5\",\"confidence\":0.99},{\"name\":\"city\",\"value\":\"Columbus\",\"source_ref\":\"D4:Schedule of Values!C5\",\"confidence\":0.99},{\"name\":\"state\",\"value\":\"OH\",\"source_ref\":\"D4:Schedule of Values!D5\",\"confidence\":0.99},{\"name\":\"occupancy\",\"value\":\"Professional offices\",\"source_ref\":\"D4:Schedule of Values!E5\",\"confidence\":0.98},{\"name\":\"construction\",\"value\":\"Reinforced concrete\",\"source_ref\":\"D4:Schedule of Values!F5\",\"confidence\":0.98},{\"name\":\"year_built\",\"value\":\"2006\",\"source_ref\":\"D4:Schedule of Values!G5\",\"confidence\":0.98},{\"name\":\"sprinklered\",\"value\":\"Yes\",\"source_ref\":\"D4:Schedule of Values!H5\",\"confidence\":0.98},{\"name\":\"building_value\",\"value\":\"4200000\",\"source_ref\":\"D4:Schedule of Values!I5\",\"confidence\":0.98},{\"name\":\"contents_value\",\"value\":\"650000\",\"source_ref\":\"D4:Schedule of Values!J5\",\"confidence\":0.98},{\"name\":\"business_income_value\",\"value\":\"400000\",\"source_ref\":\"D4:Schedule of Values!K5\",\"confidence\":0.98},{\"name\":\"stated_total\",\"value\":\"5250000\",\"source_ref\":\"D4:Schedule of Values!L5\",\"confidence\":0.98}]},{\"location_no\":\"2\",\"attributes\":[{\"name\":\"address\",\"value\":\"88 Mill Street\",\"source_ref\":\"D4:Schedule of Values!B6\",\"confidence\":0.99},{\"name\":\"city\",\"value\":\"Dayton\",\"source_ref\":\"D4:Schedule of Values!C6\",\"confidence\":0.99},{\"name\":\"state\",\"value\":\"OH\",\"source_ref\":\"D4:Schedule of Values!D6\",\"confidence\":0.99},{\"name\":\"occupancy\",\"value\":\"Professional offices\",\"source_ref\":\"D4:Schedule of Values!E6\",\"confidence\":0.98},{\"name\":\"construction\",\"value\":\"Masonry non-combustible\",\"source_ref\":\"D4:Schedule of Values!F6\",\"confidence\":0.98},{\"name\":\"year_built\",\"value\":\"1998\",\"source_ref\":\"D4:Schedule of Values!G6\",\"confidence\":0.98},{\"name\":\"sprinklered\",\"value\":\"Yes\",\"source_ref\":\"D4:Schedule of Values!H6\",\"confidence\":0.98},{\"name\":\"building_value\",\"value\":\"2600000\",\"source_ref\":\"D4:Schedule of Values!I6\",\"confidence\":0.98},{\"name\":\"contents_value\",\"value\":\"350000\",\"source_ref\":\"D4:Schedule of Values!J6\",\"confidence\":0.98},{\"name\":\"business_income_value\",\"value\":\"250000\",\"source_ref\":\"D4:Schedule of Values!K6\",\"confidence\":0.98},{\"name\":\"stated_total\",\"value\":\"3200000\",\"source_ref\":\"D4:Schedule of Values!L6\",\"confidence\":0.98}]}],\"claims\":[],\"missing_fields\":[]}"
+ },
+ {
+  "agent_key": "validation",
+  "target": "",
+  "agent_version": "1.0.0+47da29d0bef6",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571495ac5d1c14173a33b",
+  "session_id": "tarnfield-9266ab25-35b6-46e6-9258-842af313c7f4",
+  "recorded_at": "2026-12-31T03:58:18.697252+05:30",
+  "duration_ms": 2406,
+  "attempts": [
+   {
+    "ms": 2406,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "a2ca7460f5a27a9d077891f89063047b243440154e2af30161bb44673c62ead3",
+  "raw_output": "{\"discrepancies\":[],\"overall_comment\":\"No contradictions found across the provided documents. Company name, operations, locations, valuation basis, TIV, and loss history are consistent (loss details are compatible: March 2023 water damage vs. 2023-03-14 burst pipe water damage, closed).\"}"
+ },
+ {
+  "agent_key": "tiv",
+  "target": "",
+  "agent_version": "1.0.0+37a147694aab",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b3571496f8f56449fb91574",
+  "session_id": "tarnfield-b4f55d04-6d34-469e-9e3b-873276bb8b3c",
+  "recorded_at": "2026-12-31T03:58:15.212505+05:30",
+  "duration_ms": 5906,
+  "attempts": [
+   {
+    "ms": 5906,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "e4dae332dd8c6fc58d91a912ec1151eb2fd2f0435d9a4c348afd3b7bca50ceba",
+  "raw_output": "{\"explanation\":\"The software calculation shows the total insured value (TIV) is 8,450,000 and is reconciled across the application and the property schedule.\\n\\nOn the application, the total insured value is shown as $8,450,000. This matches the calculation total. Source: D1:p1:l21.\\n\\nOn the property schedule, the schedule total insured value is shown as 8,450,000. This matches both the schedule-calculated total and the schedule-stated total in the calculation output. Source: D4:Schedule of Values!L7.\\n\\nThe schedule’s TIV is built from two locations, each using building + contents + business income values.\\n- Location 1 (410 Prairie Avenue, Columbus, OH): Building 4,200,000 + Contents 650,000 + Business income 400,000 = 5,250,000, matching the schedule stated total for that row. Sources: D4:Schedule of Values!I5, D4:Schedule of Values!J5, D4:Schedule of Values!K5, D4:Schedule of Values!L5.\\n- Location 2 (88 Mill Street, Dayton, OH): Building 2,600,000 + Contents 350,000 + Business income 250,000 = 3,200,000, matching the schedule stated total for that row. Sources: D4:Schedule of Values!I6, D4:Schedule of Values!J6, D4:Schedule of Values!K6, D4:Schedule of Values!L6.\\n\\nBoth the application and the schedule show a replacement cost valuation basis. Sources: D1:p1:l20 and D4:Schedule of Values!A2.\",\"observations\":[]}"
+ },
+ {
+  "agent_key": "appetite",
+  "target": "",
+  "agent_version": "1.0.0+5e06d665a216",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714b36133f35b6489c86",
+  "session_id": "tarnfield-93a6a631-e6d1-4fe2-b943-343131e4708e",
+  "recorded_at": "2026-12-31T03:58:14.437504+05:30",
+  "duration_ms": 6686,
+  "attempts": [
+   {
+    "ms": 6686,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "a4a695f1574e2fb303c40dc82509ad975acd5cd5eaf1cfdfb9db9150069cf652",
+  "raw_output": "{\"operations\":[{\"description\":\"Owns and manages two professional office buildings leased to professional tenants (accounting and similar).\",\"industry_code\":\"offices\",\"evidence_refs\":[\"D1:p1:l14\",\"D1:p1:l12\",\"D4:Schedule of Values!E5\",\"D4:Schedule of Values!E6\"],\"confidence\":0.82,\"reasoning\":\"Operations and occupancy are described as professional offices, and the insured owns/manages office buildings.\"}],\"locations\":[{\"location_key\":\"D4#1\",\"state_code\":\"OH\",\"construction_code\":\"reinforced_concrete\",\"sprinklered\":\"yes\",\"evidence_refs\":[\"D4:Schedule of Values!D5\",\"D4:Schedule of Values!F5\",\"D4:Schedule of Values!H5\",\"D1:p2:l6\"],\"confidence\":0.95,\"reasoning\":\"State is shown as OH on the schedule. Construction is listed as reinforced concrete. Sprinklered is marked Yes and application states automatic sprinklers throughout for both buildings.\"},{\"location_key\":\"D4#2\",\"state_code\":\"OH\",\"construction_code\":\"masonry\",\"sprinklered\":\"yes\",\"evidence_refs\":[\"D4:Schedule of Values!D6\",\"D4:Schedule of Values!F6\",\"D4:Schedule of Values!H6\",\"D1:p2:l6\"],\"confidence\":0.95,\"reasoning\":\"State is shown as OH on the schedule. Construction is listed as masonry non-combustible. Sprinklered is marked Yes and application states automatic sprinklers throughout for both buildings.\"}],\"hazardous_materials\":\"no\",\"hazardous_materials_refs\":[\"D1:p1:l16\"],\"hazardous_materials_reasoning\":\"Application indicates no hazardous materials.\",\"triggered_rules\":[{\"rule_code\":\"GEO-301\",\"explanation\":\"Both locations are in OH, which is not listed in the state eligibility section of the guide, so it falls into 'any state not named' (outside appetite).\",\"evidence_refs\":[\"D4:Schedule of Values!D5\",\"D4:Schedule of Values!D6\"]}]}"
+ },
+ {
+  "agent_key": "risk",
+  "target": "",
+  "agent_version": "1.0.0+b041449b7b01",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714c6f8f56449fb91576",
+  "session_id": "tarnfield-9110a7bd-2a7e-437e-bae1-66e83bb9f3af",
+  "recorded_at": "2026-12-31T03:58:16.284501+05:30",
+  "duration_ms": 4844,
+  "attempts": [
+   {
+    "ms": 4844,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "d8117e4a0d405d4da47959706fcde2bb9c514301117d4212b2f2921ee8e3e3b0",
+  "raw_output": "{\"claims_summary\":\"Loss history provided shows 1 property claim over the 5-year period 2021-12-01 to 2026-12-01. The claim was water damage from a burst pipe on 2023-03-14, closed, with $18,400 incurred ($18,400 paid, $0 reserved).\",\"risk_factors\":[{\"category\":\"claims\",\"title\":\"Prior water damage (burst pipe) loss\",\"explanation\":\"The insured had a water damage claim from a burst pipe on 2023-03-14 with $18,400 incurred, closed. Water losses can indicate vulnerability to plumbing/freeze issues and potential recurrence if root causes were not addressed.\",\"evidence_refs\":[\"D3:p1:l7\",\"D1:p2:l8\"],\"further_assessment\":\"Confirm which location/building was affected, the cause details (freeze vs. mechanical failure), what repairs/mitigation were completed (pipe replacement, insulation, freeze protection), and any water leak detection/monitoring and maintenance program now in place.\"}]}"
+ },
+ {
+  "agent_key": "summary",
+  "target": "",
+  "agent_version": "1.0.0+326a758944cf",
+  "platform": "lyzr",
+  "model": "openai/gpt-5.2",
+  "lyzr_agent_id": "6b35714d4641443cf95cb03d",
+  "session_id": "tarnfield-56fff7eb-8ca4-4727-bd99-9603f0c11e80",
+  "recorded_at": "2026-12-31T03:58:21.176851+05:30",
+  "duration_ms": 10469,
+  "attempts": [
+   {
+    "ms": 10469,
+    "ok": true,
+    "error": "",
+    "attempt": 1
+   }
+  ],
+  "input_sha256": "1cf4334faa5c154052ed81557a2529559eb4782c96e176e4c830718658e57cd3",
+  "raw_output": "{\"headline\":\"Proceed to underwriter review: submission is complete and consistent, with TIV reconciled at $8.45M and only a noted prior water loss to consider.\",\"executive_summary\":\"No confirmed exceptions or conflicts were identified. TIV reconciles across the application and schedule at $8,450,000. Claims experience is within guideline with 1 claim in five years and no losses over $250,000 (largest $18,400 water damage burst pipe). Core eligibility items appear in order: two OH locations, eligible office-occupancy, modern buildings (1998/2006), sprinklered throughout, eligible construction types, and per-location values within threshold. A grey-flag note suggests OH may be outside the guide’s named-state list but this was not confirmed by the rules engine.\",\"key_points\":[{\"text\":\"TIV is fully reconciled across application and schedule totals/rows at $8,450,000.\",\"finding_ids\":[455]},{\"text\":\"Loss experience is within guideline: 1 claim in five years; largest loss $18,400 (water damage/burst pipe).\",\"finding_ids\":[456,457,476]},{\"text\":\"Construction, age, and fire protection support property acceptability (sprinklered throughout; 1998/2006; reinforced concrete / masonry non-combustible).\",\"finding_ids\":[458,459,469,470,471,472]},{\"text\":\"Geography appears eligible for both locations (OH), but there is an unconfirmed guide-gap note that OH may not be named in the guide list.\",\"finding_ids\":[463,464,475]},{\"text\":\"Per-location values are within threshold ($5.25M and $3.2M).\",\"finding_ids\":[473,474]},{\"text\":\"Submission appears complete: signed application, property schedule, and five-year loss history received; GL limits requested are within guideline.\",\"finding_ids\":[460,461,462,465,466]}],\"missing_information\":[],\"recommended_action\":\"underwriter_review\",\"rationale\":\"No appetite exception is flagged as confirmed, and the file is complete with reconciled TIV and guideline-compliant claims and limits. The only potential concern is the unconfirmed state-guide gap (OH) and the prior water loss, both suitable for underwriter consideration rather than workflow hold.\",\"clarification_needed\":false,\"clarification_subject\":\"\",\"clarification_body\":\"\"}",
+  "findings": [
+   {
+    "id": 455,
+    "colour": "GREEN",
+    "criterion": "TIV agreement",
+    "explanation": "The application, the schedule total and the schedule rows agree at $8,450,000.",
+    "exception": false,
+    "rule": ""
+   },
+   {
+    "id": 456,
+    "colour": "GREEN",
+    "criterion": "Claim count (five years)",
+    "explanation": "Three claims or fewer. 1 claim(s) in the last five years.",
+    "exception": false,
+    "rule": "CLM-101"
+   },
+   {
+    "id": 457,
+    "colour": "GREEN",
+    "criterion": "Largest claim",
+    "explanation": "No claim above $250,000. Largest: BO-1107, $18,400.",
+    "exception": false,
+    "rule": "CLM-103"
+   },
+   {
+    "id": 458,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 1",
+    "explanation": "Reinforced concrete / fire resistive: eligible. Document says \"Reinforced concrete\".",
+    "exception": false,
+    "rule": "CON-101"
+   },
+   {
+    "id": 459,
+    "colour": "GREEN",
+    "criterion": "Building type – Location 2",
+    "explanation": "Masonry non-combustible: eligible. Document says \"Masonry non-combustible\".",
+    "exception": false,
+    "rule": "CON-102"
+   },
+   {
+    "id": 460,
+    "colour": "GREEN",
+    "criterion": "Signed application form",
+    "explanation": "Signed application form received.",
+    "exception": false,
+    "rule": "DOC-101"
+   },
+   {
+    "id": 461,
+    "colour": "GREEN",
+    "criterion": "Property schedule with insured values",
+    "explanation": "Property schedule with insured values received.",
+    "exception": false,
+    "rule": "DOC-102"
+   },
+   {
+    "id": 462,
+    "colour": "GREEN",
+    "criterion": "Claims history for five years",
+    "explanation": "Claims history for five years received.",
+    "exception": false,
+    "rule": "DOC-103"
+   },
+   {
+    "id": 463,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 1",
+    "explanation": "State is eligible. Document says \"OH\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 464,
+    "colour": "GREEN",
+    "criterion": "State eligibility – Location 2",
+    "explanation": "State is eligible. Document says \"OH\".",
+    "exception": false,
+    "rule": "GEO-101"
+   },
+   {
+    "id": 465,
+    "colour": "GREEN",
+    "criterion": "GL occurrence limit",
+    "explanation": "Occurrence limit within $1 million. Requested: $1,000,000.",
+    "exception": false,
+    "rule": "GLX-101"
+   },
+   {
+    "id": 466,
+    "colour": "GREEN",
+    "criterion": "GL aggregate limit",
+    "explanation": "Aggregate limit within $2 million. Requested: $2,000,000.",
+    "exception": false,
+    "rule": "GLX-103"
+   },
+   {
+    "id": 467,
+    "colour": "GREEN",
+    "criterion": "Hazardous materials",
+    "explanation": "No hazardous materials reported. Application indicates no hazardous materials.",
+    "exception": false,
+    "rule": "GLX-201"
+   },
+   {
+    "id": 468,
+    "colour": "GREEN",
+    "criterion": "Industry eligibility – Owns and manages two professional office buildings leased to professional tenant",
+    "explanation": "Offices and professional services: eligible. Operations and occupancy are described as professional offices, and the insured owns/manages office buildings.",
+    "exception": false,
+    "rule": "IND-101"
+   },
+   {
+    "id": 469,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 1",
+    "explanation": "Built in 1980 or later. Built in 2006.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 470,
+    "colour": "GREEN",
+    "criterion": "Building age – Location 2",
+    "explanation": "Built in 1980 or later. Built in 1998.",
+    "exception": false,
+    "rule": "PRP-101"
+   },
+   {
+    "id": 471,
+    "colour": "GREEN",
+    "criterion": "Fire protection – Location 1",
+    "explanation": "Automatic sprinklers throughout. Document says \"Yes\".",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 472,
+    "colour": "GREEN",
+    "criterion": "Fire protection – Location 2",
+    "explanation": "Automatic sprinklers throughout. Document says \"Yes\".",
+    "exception": false,
+    "rule": "PRP-201"
+   },
+   {
+    "id": 473,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 1",
+    "explanation": "Location value within $40 million. Location value $5,250,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 474,
+    "colour": "GREEN",
+    "criterion": "Value at one location – Location 2",
+    "explanation": "Location value within $40 million. Location value $3,200,000.",
+    "exception": false,
+    "rule": "PRP-301"
+   },
+   {
+    "id": 475,
+    "colour": "GREY",
+    "criterion": "Possible exception: State is outside appetite",
+    "explanation": "Both locations are in OH, which is not listed in the state eligibility section of the guide, so it falls into 'any state not named' (outside appetite). The rules engine did not confirm this.",
+    "exception": false,
+    "rule": "GEO-301"
+   },
+   {
+    "id": 476,
+    "colour": "GREY",
+    "criterion": "Prior water damage (burst pipe) loss",
+    "explanation": "The insured had a water damage claim from a burst pipe on 2023-03-14 with $18,400 incurred, closed. Water losses can indicate vulnerability to plumbing/freeze issues and potential recurrence if root causes were not addressed.",
+    "exception": false,
+    "rule": ""
+   }
+  ]
+ }
+]

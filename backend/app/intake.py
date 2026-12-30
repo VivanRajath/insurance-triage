@@ -69,7 +69,7 @@ def add_documents(db: Session, sub: Submission, files: list[tuple[str, bytes]], 
     return {"added": added, "duplicates": duplicates}
 
 
-def begin_assessment(db: Session, sub: Submission, trigger: str) -> int:
+def begin_assessment(db: Session, sub: Submission, trigger: str, saved_replies=None) -> int:
     """Caller must hold a row lock on the submission. Commits, then queues the run."""
     if db.scalar(select(Assessment.id).where(Assessment.submission_id == sub.id, Assessment.status == "running")):
         raise HTTPException(409, "An assessment is already running")
@@ -81,12 +81,13 @@ def begin_assessment(db: Session, sub: Submission, trigger: str) -> int:
     guide = db.scalar(select(GuideVersion).where(GuideVersion.status == "published"))
     if not guide:
         raise HTTPException(409, "No appetite guide is published")
-    check_daily_limit(db)
+    if not saved_replies:  # those cost nothing
+        check_daily_limit(db)
     last = db.scalar(select(func.max(Assessment.version)).where(Assessment.submission_id == sub.id)) or 0
     a = Assessment(submission_id=sub.id, version=last + 1, guide_version_id=guide.id, trigger=trigger,
                    documents_used=[{"label": d.label, "filename": d.filename, "sha256": d.sha256} for d in docs])
     db.add(a)
     sub.stage = "processing"
     db.commit()
-    pipeline.start(a.id)
+    pipeline.start(a.id, saved_replies)
     return a.id

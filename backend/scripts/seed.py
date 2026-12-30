@@ -5,24 +5,19 @@ Safe to run again: existing rows are left alone.
 import argparse
 import re
 import sys
-from pathlib import Path
 
 from sqlalchemy import select
 
 from app.agents.gateway import AgentGateway
 from app.config import get_settings
 from app.db import SessionLocal
-from app.demo import USERS, email_of
+from app.demo import BROKERS, SAMPLE_BROKER, SAMPLES, USERS, email_of
 from app.intake import add_documents, begin_assessment, create_submission
 from app.models import AppetiteRule, Assessment, Broker, GuideVersion, Permission, Role, Submission, User, now
 from app.rules.appetite import DEFAULT_SETTINGS
 from app.rules.guide_data import RULES
 from app.security import ROLES, hash_password
 
-BROKERS = {"Harbor Ridge Insurance Brokers": "submissions@harborridge.example", "Northgate Commercial Brokers": "newbusiness@northgate.example",
-           "Summit Lane Insurance Agency": "team@summitlane.example"}
-SAMPLES = Path(__file__).parents[2] / "samples"
-SAMPLE_BROKER = {"1": 0, "2": 1, "3": 0, "4": 2, "5": 1}
 
 
 def seed_core(db, password: str) -> None:
