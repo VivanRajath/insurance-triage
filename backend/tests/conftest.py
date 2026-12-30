@@ -6,6 +6,9 @@ if not re.search(r"_test\b", TEST_DB.rsplit("/", 1)[-1]):  # tests wipe the sche
     raise SystemExit("TEST_DATABASE_URL must name a database ending in _test")
 os.environ.update(DATABASE_URL=TEST_DB, JWT_SECRET="t" * 40, DEMO_PASSWORD="test-password-1", LYZR_API_KEY="stub-key",
                   LYZR_AGENT_API_URL="http://127.0.0.1:1", LYZR_MAX_ATTEMPTS="2")
+# Whatever .env says, tests never use a real key or a real service.
+os.environ.update(AGENT_PLATFORM="lyzr", LYZR_TIMEOUT_SECONDS="60", OPENAI_API_KEY="", GOOGLE_API_KEY="", ANTHROPIC_API_KEY="",
+                  OPENAI_BASE_URL="http://127.0.0.1:1", GOOGLE_BASE_URL="http://127.0.0.1:1", CLAUDE_BASE_URL="http://127.0.0.1:1")
 
 from pathlib import Path  # noqa: E402
 
