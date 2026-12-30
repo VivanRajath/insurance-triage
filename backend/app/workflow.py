@@ -4,7 +4,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import (Assessment, ClarificationRequest, Decision, Finding, HumanReview, Submission, TivCalculation, User)
+from .models import (AgentExecution, Assessment, ClarificationRequest, Decision, Finding, HumanReview, Submission, TivCalculation, User)
 from .rules.authority import RANK_NAMES, decision_options, required_rank
 
 
@@ -66,6 +66,9 @@ def options_for(db: Session, sub: Submission, user: User) -> dict:
     return decision_options(rank=user.role.authority_rank, user_id=user.id, tiv=authority["basis"],
                             tiv_verified=authority["tiv"]["verified"], authority_reason=authority["reason"], mandatory_referral=sub.mandatory_referral, prior=prior,
                             assessed=bool(a and a.status in ("complete", "partial") and not running and not stale),
+                            appetite_checked=bool(a and db.scalar(select(AgentExecution.id).where(
+                                AgentExecution.assessment_id == a.id, AgentExecution.agent_key == "appetite",
+                                AgentExecution.status == "succeeded").limit(1))),
                             unread=list(db.scalars(select(Finding.criterion).where(
                                 Finding.assessment_id == a.id, Finding.unread).order_by(Finding.id))) if a else [])
 

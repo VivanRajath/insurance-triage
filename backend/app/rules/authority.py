@@ -18,7 +18,8 @@ def required_rank(tiv: Decimal | None, verified: bool) -> int | None:
 
 def decision_options(*, rank: int, user_id: int, tiv: Decimal | None, tiv_verified: bool,
                      mandatory_referral: bool, prior: list[tuple[int, str, int | None]],
-                     assessed: bool, authority_reason: str = "", unread: list[str] = ()) -> dict:
+                     assessed: bool, authority_reason: str = "", unread: list[str] = (),
+                     appetite_checked: bool = True) -> dict:
     """What this person may do now, and why not when they may not.
 
     prior: earlier decisions, oldest first, as (user_id, outcome, referred_to_rank).
@@ -44,6 +45,8 @@ def decision_options(*, rank: int, user_id: int, tiv: Decimal | None, tiv_verifi
         block("The TIV is not verified, so decision authority cannot be determined.", "quote", "decline")
     elif rank < needed:
         block(authority_reason or f"This TIV needs {RANK_NAMES[needed]} authority. You can refer it.", "quote", "decline")
+    if not appetite_checked:
+        block("The appetite check did not finish, so an exception could be hidden. Run the assessment again, or refer.", "quote", "decline")
     if unread:
         block(f"Could not be read: {', '.join(unread[:3])}. Correct the value and run a new assessment, or refer.", "quote", "decline")
     if mandatory_referral:

@@ -257,3 +257,20 @@ def test_audit_says_which_agent_version_ran(flow):
     with SessionLocal() as db:
         seen = {e.data["agent_version"] for e in db.query(AuditEvent).filter_by(submission_id=sid) if "agent_version" in (e.data or {})}
     assert seen == {a.version for a in AGENTS.values()}
+
+
+def test_no_quote_or_decline_until_the_appetite_check_finishes(flow, stub):
+    """An exception nobody looked for must not be quoted by mistake. Referring is always safe."""
+    stub.override["Appetite"] = lambda m: 402
+    d = flow.submit("1")
+    verify_at(flow, d, "underwriter", 1_000_000)
+    options = flow.get(d)["decision_options"]["options"]
+    for outcome in ("quote", "decline"):
+        assert "appetite check did not finish" in options[outcome]["reason"]
+        assert flow.decide(d, "underwriter", outcome).status_code == 403
+    assert options["refer"]["allowed"]
+    stub.override.clear()  # credits are back
+    assert flow.c["assistant"].post(f"/api/submissions/{d['id']}/assess").status_code == 200
+    new = flow.wait(d["id"])
+    flow.verify(new)
+    assert flow.decide(new, "underwriter", "quote").status_code == 201
