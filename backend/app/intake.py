@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from . import audit
 from .agents import pipeline
 from .config import get_settings
+from .demo import check_daily_limit
 from .documents.parse import UnsupportedFile, parse, sniff_kind
 from .models import Assessment, Broker, Document, GuideVersion, SourceReference, Submission, User, now
 
@@ -80,6 +81,7 @@ def begin_assessment(db: Session, sub: Submission, trigger: str) -> int:
     guide = db.scalar(select(GuideVersion).where(GuideVersion.status == "published"))
     if not guide:
         raise HTTPException(409, "No appetite guide is published")
+    check_daily_limit(db)
     last = db.scalar(select(func.max(Assessment.version)).where(Assessment.submission_id == sub.id)) or 0
     a = Assessment(submission_id=sub.id, version=last + 1, guide_version_id=guide.id, trigger=trigger,
                    documents_used=[{"label": d.label, "filename": d.filename, "sha256": d.sha256} for d in docs])

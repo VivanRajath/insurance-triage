@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     session_hours: int = 10
     cookie_secure: bool = False
     demo_password: str = ""
+    demo_mode: bool = False  # public demonstration: one-click sign-in, and a daily limit on new assessments
+    demo_max_runs_per_day: int = 3  # 0 switches new assessments off
 
     agent_platform: Literal["lyzr", "openai", "google", "claude"] = "lyzr"  # which platform runs the six agents
 

@@ -12,14 +12,13 @@ from sqlalchemy import select
 from app.agents.gateway import AgentGateway
 from app.config import get_settings
 from app.db import SessionLocal
+from app.demo import USERS, email_of
 from app.intake import add_documents, begin_assessment, create_submission
 from app.models import AppetiteRule, Assessment, Broker, GuideVersion, Permission, Role, Submission, User, now
 from app.rules.appetite import DEFAULT_SETTINGS
 from app.rules.guide_data import RULES
 from app.security import ROLES, hash_password
 
-USERS = [("assistant", "Imani Brooks"), ("underwriter", "Theo Marsh"), ("senior_underwriter", "Renata Vance"),
-         ("cuo", "Callum Strand"), ("admin", "Noor Haddad")]
 BROKERS = {"Harbor Ridge Insurance Brokers": "submissions@harborridge.example", "Northgate Commercial Brokers": "newbusiness@northgate.example",
            "Summit Lane Insurance Agency": "team@summitlane.example"}
 SAMPLES = Path(__file__).parents[2] / "samples"
@@ -37,7 +36,7 @@ def seed_core(db, password: str) -> None:
         db.add(role)
     db.flush()
     for role_key, name in USERS:
-        email = f"{name.split()[0].lower()}@tarnfield.example"
+        email = email_of(name)
         if not db.scalar(select(User).where(User.email == email)):
             db.add(User(email=email, name=name, password_hash=hash_password(password),
                         role_id=db.scalar(select(Role.id).where(Role.key == role_key))))
