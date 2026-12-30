@@ -15,6 +15,7 @@ from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 from .db import Base
 
 IMMUTABLE_TABLES = [
+    "documents",
     "source_references", "agent_executions", "extracted_fields", "locations", "property_schedules",
     "claims", "tiv_calculations", "findings", "recommendations", "clarification_revisions",
     "human_reviews", "decisions", "audit_events",

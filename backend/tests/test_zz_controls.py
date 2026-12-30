@@ -3,6 +3,7 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import text
 
 from app.agents.pipeline import separate_rows
 from app.documents.evidence import read_date, read_money, read_year
@@ -157,3 +158,20 @@ def test_claim_over_two_rows_is_one_claim_with_the_amounts_added(flow):
     assert "$290,000 over 2 rows" in by["CLM-104"]["explanation"] and by["CLM-104"]["is_exception"]
     assert "1 claim(s)" in next(f for f in d["findings"] if f["criterion"] == "Claim count (five years)")["explanation"]
     assert len(d["claims"]) == 2  # both rows are kept
+
+
+def test_integrity_check_notices_a_changed_file(flow, clients, database):
+    did = flow.submit("1")["documents"][0]["id"]
+    before = clients["admin"].get("/api/audit/verify").json()
+    assert before["valid"] and before["files"] >= 4
+    with database.begin() as c:  # what somebody with full control of the database could do
+        content = c.execute(text("SELECT content FROM documents WHERE id = :i"), {"i": did}).scalar()
+        c.execute(text("ALTER TABLE documents DISABLE TRIGGER USER"))
+        c.execute(text("UPDATE documents SET content = 'changed' WHERE id = :i"), {"i": did})
+    try:
+        after = clients["admin"].get("/api/audit/verify").json()
+        assert not after["valid"] and f"document {did}" in after["problem"]
+    finally:
+        with database.begin() as c:
+            c.execute(text("UPDATE documents SET content = :c WHERE id = :i"), {"c": content, "i": did})
+            c.execute(text("ALTER TABLE documents ENABLE TRIGGER USER"))
