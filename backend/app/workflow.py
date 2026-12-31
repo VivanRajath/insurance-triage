@@ -92,6 +92,8 @@ def refresh_stage(db: Session, sub: Submission) -> None:
         sub.stage = "referred" if last.outcome == "refer" else "decided"
     elif not a or a.status == "failed":
         sub.stage = "processing_failed" if a else "received"
+    elif a.status == "wrong_documents":
+        sub.stage = "wrong_documents"
     elif not tiv["verified"]:
         asked = db.scalar(select(ClarificationRequest.id).where(
             ClarificationRequest.submission_id == sub.id, ClarificationRequest.status == "sent").limit(1))

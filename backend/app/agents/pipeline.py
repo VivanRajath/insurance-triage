@@ -60,7 +60,7 @@ def run(assessment_id: int, gateway: AgentGateway | None = None) -> None:
             a.status, a.error, a.finished_at = "failed", f"{type(exc).__name__}: {exc}", now()
             sub = db.get(Submission, a.submission_id)
             earlier = sub.current_assessment_id and db.get(Assessment, sub.current_assessment_id)
-            if not earlier or earlier.status == "failed":  # otherwise keep showing the last good assessment
+            if not earlier or earlier.status in ("failed", "wrong_documents"):  # otherwise keep showing the last good assessment
                 sub.current_assessment_id = a.id
                 sub.appetite_status, sub.priority = "not_assessed", "high"
             refresh_stage(db, sub)
@@ -175,6 +175,8 @@ class Pipeline:
         self.extract()
         if not self.types:
             raise RuntimeError("No document could be extracted. " + (self.failures[0] if self.failures else ""))
+        if self.not_insurance():
+            return self.stop_early()
         self.step("Reconciling insured values")
         self.reconcile()
         self.step("Validating, screening appetite and analysing risk")
@@ -210,6 +212,29 @@ class Pipeline:
         self.step("Writing the summary")
         self.summarise(risk)
         self.finish()
+
+    def not_insurance(self) -> bool:
+        """Every file was read, none is a known insurance document, and none holds a single value we look for.
+
+        All three are needed: a real form in a layout the agent does not recognise still has values in it."""
+        return (len(self.types) == len(self.docs) and not self.not_read
+                and set(self.types.values()) <= {"unknown", "supporting_document"}
+                and all(f.verification == "missing" for f in self.fields))
+
+    def stop_early(self):
+        """No point asking five more agents about it, or listing everything an unrelated file does not say."""
+        names = ", ".join(d.filename for d in self.docs.values())
+        self.a.status, self.a.step, self.a.finished_at = "wrong_documents", "done", now()
+        looks = "does not look like an insurance document" if len(self.docs) == 1 else "do not look like insurance documents"
+        self.a.error = f"{names} {looks}. Add the application form and the property schedule to continue."
+        earlier = self.sub.current_assessment_id and self.db.get(Assessment, self.sub.current_assessment_id)
+        if not earlier or earlier.status in ("failed", "wrong_documents"):
+            self.sub.current_assessment_id = self.a.id
+            self.sub.appetite_status, self.sub.priority = "not_assessed", "normal"
+        refresh_stage(self.db, self.sub)
+        audit.record(self.db, "assessment.stopped", f"Assessment v{self.a.version} stopped: no insurance document was found",
+                     submission_id=self.sub.id, data={"assessment_id": self.a.id, "types": self.types})
+        self.db.commit()
 
     # ---------- 1. extraction ----------
     def extract(self):
