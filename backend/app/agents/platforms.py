@@ -2,7 +2,7 @@
 
 An adapter does one thing: run one agent once and return its untouched reply. Retries, checking the reply and
 recording the run are shared, in gateway.py. To add a platform, write a class with these members and list it in
-PLATFORMS. The other SDKs are optional (requirements-platforms.txt), so each is imported only when it is used.
+PLATFORMS and in definitions.PLATFORM_NAMES. The other SDKs are optional (requirements-platforms.txt), so each is imported only when it is used.
 """
 import asyncio
 import hashlib
@@ -13,6 +13,7 @@ from functools import lru_cache
 
 from lyzr import Studio
 from lyzr.exceptions import APIError, LyzrError, NotFoundError, RateLimitError, TimeoutError
+from lyzr.providers import parse_model
 from lyzr.structured import ResponseSchemaBuilder
 from lyzr.urls import ServiceURLs
 from sqlalchemy import delete, select
@@ -56,8 +57,11 @@ class Lyzr:
     studio.get_agent(id), agent.run(message, session_id, user_id)."""
     label, key_name = "Lyzr", "LYZR_API_KEY"
 
-    def __init__(self, cfg: Settings):
-        self.cfg, self.key, self.model, self.live, self.stale = cfg, cfg.lyzr_api_key, cfg.lyzr_model, cfg.lyzr_is_live, False
+    # Lyzr's shared credential for each provider, as in GitAgent's Lyzr adapter. Others need LYZR_LLM_CREDENTIAL_ID.
+    CREDENTIALS = {"OpenAI": "lyzr_openai", "Anthropic": "lyzr_anthropic", "Google": "lyzr_google", "Perplexity": "lyzr_perplexity"}
+
+    def __init__(self, cfg: Settings, model: str):
+        self.cfg, self.key, self.model, self.live, self.stale = cfg, cfg.lyzr_api_key, model, cfg.lyzr_is_live, False
         self.agent_id = ""
         self.slots = self._slots_for(cfg.lyzr_parallel_calls)
 
@@ -81,8 +85,12 @@ class Lyzr:
     def _agent_id(self, d: AgentDef, fresh: bool) -> str:
         """Reuse the registered agent unless its definition, schema or model changed."""
         cfg, instructions = self.cfg, d.instructions + COMMON
+        provider = parse_model(self.model)[0].value
+        credential = cfg.lyzr_llm_credential_id or self.CREDENTIALS.get(provider)
+        if not credential:
+            raise CallFailed(f"Set LYZR_LLM_CREDENTIAL_ID to your Lyzr credential for {provider}")
         digest = hashlib.sha256(json.dumps(
-            [d.name, d.role, d.goal, instructions, cfg.lyzr_model, cfg.lyzr_llm_credential_id,
+            [d.name, d.role, d.goal, instructions, self.model, credential,
              ResponseSchemaBuilder.to_json_schema(d.output)], sort_keys=True).encode()).hexdigest()
         where = (LyzrAgent.agent_key == d.key, LyzrAgent.config_hash == digest,
                  LyzrAgent.base_url == cfg.lyzr_agent_api_url)
@@ -94,9 +102,9 @@ class Lyzr:
             if row:
                 return row.lyzr_agent_id
             agent = self.studio().create_agent(
-                name=d.name, provider=cfg.lyzr_model, role=d.role, goal=d.goal, instructions=instructions,
+                name=d.name, provider=self.model, role=d.role, goal=d.goal, instructions=instructions,
                 temperature=0.0, top_p=1.0, response_model=d.output, store_messages=False,
-                llm_credential_id=cfg.lyzr_llm_credential_id,
+                llm_credential_id=credential,
                 description="Prepares insurance submissions for human underwriters. Makes no decisions.")
             db.add(LyzrAgent(agent_key=d.key, config_hash=digest, base_url=cfg.lyzr_agent_api_url,
                              lyzr_agent_id=agent.id))
@@ -125,8 +133,8 @@ class OpenAIAgents:
     label, key_name = "OpenAI Agents SDK", "OPENAI_API_KEY"
     URL = "https://api.openai.com/v1"
 
-    def __init__(self, cfg: Settings):
-        self.cfg, self.key, self.model = cfg, cfg.openai_api_key, cfg.openai_model
+    def __init__(self, cfg: Settings, model: str):
+        self.cfg, self.key, self.model = cfg, cfg.openai_api_key, model
         self.url = cfg.openai_base_url or self.URL
         self.live = self.url == self.URL
 
@@ -172,8 +180,8 @@ class GoogleADK:
     label, key_name = "Google ADK", "GOOGLE_API_KEY"
     URL = "https://generativelanguage.googleapis.com"
 
-    def __init__(self, cfg: Settings):
-        self.cfg, self.key, self.model = cfg, cfg.google_api_key, cfg.google_model
+    def __init__(self, cfg: Settings, model: str):
+        self.cfg, self.key, self.model = cfg, cfg.google_api_key, model
         self.url = cfg.google_base_url or self.URL
         self.live = self.url == self.URL
 
@@ -217,8 +225,8 @@ class Claude:
     label, key_name = "Claude", "ANTHROPIC_API_KEY"
     URL = "https://api.anthropic.com"
 
-    def __init__(self, cfg: Settings):
-        self.cfg, self.key, self.model = cfg, cfg.anthropic_api_key, cfg.claude_model
+    def __init__(self, cfg: Settings, model: str):
+        self.cfg, self.key, self.model = cfg, cfg.anthropic_api_key, model
         self.url = cfg.claude_base_url or self.URL
         self.live = self.url == self.URL
 

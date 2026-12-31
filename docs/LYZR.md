@@ -11,10 +11,11 @@ Package: `lyzr-adk==0.1.13`. All calls are in `backend/app/agents/platforms.py`.
 
 The six agents register themselves on first use and then appear in Lyzr Studio. Changing a prompt, schema or model registers a new agent, so old runs keep pointing at the one that produced them.
 
+The model is set in `gitagent/agent.yaml`: `lyzr:openai/gpt-5.2`. If it is withdrawn, use `lyzr:openai/gpt-5.1`. See [PLATFORMS.md](PLATFORMS.md).
+
 | Variable | Default |
 |---|---|
-| `LYZR_MODEL` | `openai/gpt-5.2` |
-| `LYZR_LLM_CREDENTIAL_ID` | `lyzr_openai`. Must match the provider, for example `lyzr_anthropic` |
+| `LYZR_LLM_CREDENTIAL_ID` | Follows the model's provider, for example `lyzr_openai` |
 | `LYZR_TIMEOUT_SECONDS` | 180 |
 | `LYZR_MAX_ATTEMPTS` | 3 |
 | `LYZR_PARALLEL_CALLS` | 1 |

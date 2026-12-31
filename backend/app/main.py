@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 
 from . import audit, demo
+from .agents.gateway import AgentGateway
 from .api import auth, platform, submissions
 from .config import get_settings
 from .db import SessionLocal
@@ -29,6 +30,7 @@ def close_interrupted_runs() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    AgentGateway()  # a mistake in AGENT_MODEL stops the server here, not in the middle of an assessment
     close_interrupted_runs()
     if get_settings().demo_mode:  # in the background, so the server answers its health check at once
         threading.Thread(target=demo.load_samples, daemon=True).start()

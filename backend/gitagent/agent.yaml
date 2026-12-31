@@ -3,6 +3,12 @@ spec_version: "0.1.0"
 name: tarnfield-submission-triage
 version: 1.0.0
 description: Six agents that prepare commercial insurance submissions for human underwriters. They make no decisions.
+# The model for all six agents, as platform:model. Change this line to switch. docs/PLATFORMS.md lists the options.
+# One agent can have its own: add the same block to its agent.yaml.
+model:
+  preferred: lyzr:openai/gpt-5.2
+  # Tried in order when the preferred model fails. Broker documents then also go to that provider, so it is empty by default.
+  fallback: []
 # In the order the workflow uses them. The workflow itself is app/agents/pipeline.py.
 agents:
   extraction:

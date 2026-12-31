@@ -74,7 +74,7 @@ export type Tiv = {
 };
 export type Execution = {
   id: number; agent_key: string; target: string; status: string; live: boolean; platform: string; recorded_at: string | null; lyzr_agent_id: string; session_id: string; model: string;
-  attempts: { attempt: number; ok: boolean; error: string; ms: number }[]; output: Record<string, unknown> | null; error: string; started_at: string; duration_ms: number;
+  attempts: { attempt: number; model?: string; ok: boolean; error: string; ms: number }[]; output: Record<string, unknown> | null; error: string; started_at: string; duration_ms: number;
   input_text?: string; raw_output?: string;
 };
 export type Clarification = {

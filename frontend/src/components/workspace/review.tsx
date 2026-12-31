@@ -130,7 +130,7 @@ function Run({ e }: { e: Execution }) {
       <div className="space-y-2 py-2 pl-4 text-xs">
         <p className="break-all text-muted-foreground">Platform {words(e.platform)}{e.lyzr_agent_id && `, agent ${e.lyzr_agent_id}`}, session {e.session_id || "none"}, model {e.model}. {when(e.started_at)}.{e.recorded_at && " This is the saved reply from that live run. The agent was not called again."}</p>
         {e.error && <Notice tone="bad">{e.error}</Notice>}
-        {e.attempts.length > 1 && <ol className="list-decimal pl-5">{e.attempts.map((a) => <li key={a.attempt}>{a.ok ? "Succeeded" : a.error} ({a.ms} ms)</li>)}</ol>}
+        {e.attempts.length > 1 && <ol className="list-decimal pl-5">{e.attempts.map((a) => <li key={a.attempt}>{a.model && `${a.model}: `}{a.ok ? "Succeeded" : a.error} ({a.ms} ms)</li>)}</ol>}
         {data && <><p className="font-semibold">Input</p><pre className={pre}>{data.input_text}</pre><p className="font-semibold">Reply from the agent</p><pre className={pre}>{data.raw_output || "None"}</pre></>}
       </div>
     </details>

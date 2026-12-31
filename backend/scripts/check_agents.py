@@ -1,4 +1,6 @@
-"""Proves the connection with one real call: python -m scripts.check_agents [lyzr|openai|google|claude]"""
+"""Proves the connection with one real call: python -m scripts.check_agents [platform:model]
+
+Without a model it uses the one in gitagent/agent.yaml."""
 import sys
 
 from app.agents.definitions import AGENTS
@@ -12,8 +14,8 @@ DOC = """DOCUMENT D1: "check.pdf"
 </document>"""
 
 
-def main(platform: str = "") -> None:
-    gateway = AgentGateway(platform)
+def main(model: str = "") -> None:
+    gateway = AgentGateway(model)
     p = gateway.platform
     print("Platform:", p.label, "| model:", p.model, "|", "live" if p.live else "NOT LIVE: test address")
     r = gateway.run(AGENTS["extraction"], DOC, "D1")

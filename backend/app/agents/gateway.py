@@ -1,4 +1,4 @@
-"""Runs one agent on the chosen platform: retries, checks the reply and reports every attempt."""
+"""Runs one agent on its chosen model: retries, checks the reply and reports every attempt."""
 import logging
 import time
 import uuid
@@ -9,7 +9,7 @@ from datetime import datetime
 from pydantic import BaseModel, ValidationError
 
 from ..config import get_settings
-from .definitions import AgentDef
+from .definitions import AGENTS, AgentDef, split_model
 from .platforms import PLATFORMS, CallFailed
 
 log = logging.getLogger(__name__)
@@ -53,20 +53,53 @@ def parse_strict(raw: str, model: type[BaseModel]) -> BaseModel:
 
 
 class AgentGateway:
-    def __init__(self, platform: str = ""):
+    def __init__(self, model: str = ""):
         self.cfg = get_settings()
-        self.name = platform or self.cfg.agent_platform
-        self.make = PLATFORMS[self.name]
-        self.platform = self.make(self.cfg)
+        self.override = model or self.cfg.agent_model
+        if self.override:
+            split_model(self.override)  # a mistake is reported here, before anything runs
+        self.platform = self.make(self.models(next(iter(AGENTS.values())))[0])
+
+    def models(self, d: AgentDef) -> tuple[str, ...]:
+        return (self.override,) if self.override else d.models
+
+    def make(self, spec: str):
+        name, model = split_model(spec)
+        platform = PLATFORMS[name](self.cfg, model)
+        platform.name = name
+        return platform
+
+    @property
+    def missing_key(self) -> str:
+        """The key to add first when some agent has no model it could run on."""
+        for d in AGENTS.values():
+            options = [self.make(spec) for spec in self.models(d)]
+            if not any(p.key for p in options):
+                return options[0].key_name
+        return ""
 
     @property
     def configured(self) -> bool:
-        return bool(self.platform.key)
+        return not self.missing_key
 
     def run(self, d: AgentDef, message: str, target: str = "") -> AgentResult:
-        """Never raises: a failure is a result, so the pipeline must deal with it openly."""
-        platform = self.make(self.cfg)  # calls run in parallel, so each gets its own
-        res = AgentResult(d.key, target, "failed", platform.live, message, self.name, model=platform.model)
+        """Never raises: a failure is a result, so the pipeline must deal with it openly.
+
+        Tries the agent's preferred model, then its fallbacks. Every attempt is kept, whichever model made it."""
+        attempts, errors = [], []
+        for spec in self.models(d):
+            res = self._on(self.make(spec), d, message, target)  # calls run in parallel, so each gets its own adapter
+            attempts += [{**a, "attempt": len(attempts) + i, "model": spec} for i, a in enumerate(res.attempts, 1)]
+            res.attempts = attempts
+            if res.status == "succeeded":
+                return res
+            errors.append(res.error if len(self.models(d)) == 1 else f"{spec}: {res.error}")
+        res.error = " Then ".join(errors)
+        res.status = "failed" if attempts else "not_configured"
+        return res
+
+    def _on(self, platform, d: AgentDef, message: str, target: str) -> AgentResult:
+        res = AgentResult(d.key, target, "failed", platform.live, message, platform.name, model=platform.model)
         if not platform.key:
             res.status, res.error = "not_configured", f"{platform.key_name} is not set, so this agent did not run."
             return res

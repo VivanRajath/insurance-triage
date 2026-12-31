@@ -49,7 +49,7 @@ def seed_core(db, password: str) -> None:
 
 def seed_samples(db) -> None:
     if not (agents := AgentGateway()).configured:
-        sys.exit(f"{agents.platform.key_name} is not set. Samples are only loaded when real agents can process them.")
+        sys.exit(f"{agents.missing_key} is not set. Samples are only loaded when real agents can process them.")
     brokers = list(BROKERS)
     for folder in sorted(p for p in SAMPLES.iterdir() if p.is_dir() and re.match("[1-5]-", p.name)):
         sub = create_submission(db, brokers[SAMPLE_BROKER[folder.name[0]]], "", None)
