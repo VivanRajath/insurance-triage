@@ -1,14 +1,14 @@
-# Render blueprint: New > Blueprint > choose this repository. Steps and checks: docs/DEPLOY.md
+# Render blueprint: New > Blueprint > choose this repository. Everything here is on free plans. Steps and checks: docs/DEPLOY.md
 databases:
   - name: tarnfield-db
-    plan: free # expires 30 days after creation; basic-256mb is the smallest paid plan
+    plan: free # expires 30 days after creation
     postgresMajorVersion: "17"
 services:
   - type: web
-    name: tarnfield-backend
+    name: tarnfield
     runtime: docker
-    plan: starter # a free service sleeps after 15 minutes without visitors
-    dockerfilePath: backend/Dockerfile
+    plan: free # sleeps after 15 minutes without visitors; "starter" ($7 a month) does not
+    dockerfilePath: ./Dockerfile # the website and the backend together
     dockerContext: .
     healthCheckPath: /api/health
     envVars:
@@ -21,11 +21,3 @@ services:
       - { key: DEMO_MAX_QUESTIONS_PER_DAY, value: "0" } # questions to the assistant; each one uses agent credit
       - { key: DEMO_PASSWORD, generateValue: true } # not needed by visitors: DEMO_MODE signs them in with one click
       - { key: LYZR_API_KEY, sync: false }
-  - type: web
-    name: tarnfield-frontend
-    runtime: docker
-    plan: starter
-    rootDir: frontend
-    envVars:
-      # The backend's address on Render's private network, for example tarnfield-backend:10000
-      - { key: BACKEND_URL, fromService: { type: web, name: tarnfield-backend, property: hostport } }

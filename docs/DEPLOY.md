@@ -1,22 +1,37 @@
 # Deploying on Render
 
-`render.yaml` creates a PostgreSQL database, the backend and the frontend. The frontend reaches the backend over Render's private network.
+`render.yaml` creates a PostgreSQL database and one web service. The `Dockerfile` in the top folder puts the website and the backend in that one service, so there is one wait after a quiet spell instead of two, and the backend has no public address of its own.
 
 ## Cost
 
-Checked on 31 December 2026 at [render.com/pricing](https://render.com/pricing):
+**$0.** Everything is on Render's [free plan](https://render.com/docs/free), read on 31 December 2026. Its limits:
 
-- Two web services on the starter plan: $7 a month each, **$14 a month** together. Free services [sleep after 15 minutes](https://render.com/docs/free) and take about a minute to wake.
-- Database: free, but it [expires 30 days after creation](https://render.com/docs/free) and is deleted 14 days after that. The smallest paid database, `basic-256mb`, is $6 a month plus storage.
+- The service sleeps after 15 minutes without visitors. The next visitor sees Render's loading page while it starts.
+- A workspace gets 750 free hours a month, enough for one service that never sleeps.
+- The database expires 30 days after creation and is deleted 14 days after that. Create it close to the day you need it.
+
+To remove the sleep, change `plan: free` to `plan: starter` on the web service ($7 a month).
+
+Measured on 31 December 2026 in Docker on a PC, limited to the free plan's 0.1 CPU and 512 MB:
+
+| Step | Time |
+|---|---|
+| First start with an empty database | 77 s |
+| Samples 1 to 5 loaded after that (once only) | 55 s |
+| Start after a sleep | 49 s |
+| One-click sign-in | 0.3 s |
+| Opening a page | 0.3 to 2.5 s |
+
+It used 214 MB of memory after loading the samples. Render's own times may differ.
 
 ## Steps
 
 1. Push the repository to GitHub.
 2. In the [Render dashboard](https://dashboard.render.com), choose **New**, then **Blueprint**, and connect the repository.
 3. Render asks for `LYZR_API_KEY`. Paste the key there and nowhere else.
-4. Check the plans and the price shown, then choose **Deploy Blueprint**.
-5. Wait until both services say **Live**. The backend creates its tables, the demo users and the appetite guide, then loads samples 1 to 5.
-6. Open the address of `tarnfield-frontend`.
+4. Check that both plans say **Free**, then choose **Deploy Blueprint**.
+5. Wait until the service says **Live**. The backend creates its tables, the demo users and the appetite guide, then loads samples 1 to 5.
+6. Open the address of `tarnfield`. If the inbox is still filling, wait a minute.
 
 ## Settings for the public demo
 
@@ -42,9 +57,9 @@ Use a private browser window, so that no earlier sign-in helps.
 - [ ] Ironvale's **Decision** tab asks for the Chief Underwriting Officer.
 - [ ] **New assessment** says that new assessments are switched off, or works if you raised the limit.
 - [ ] As **Administrator**, **Audit log**, then **Check integrity**, passes.
-- [ ] Restart the backend in Render. The inbox still lists five submissions.
+- [ ] Restart the service in Render. The inbox still lists five submissions.
 - [ ] Open the site on a phone.
 
 ## Test the images locally
 
-`docker compose up --build` with `DEMO_MODE=true` in `backend/.env`, then open http://localhost:3000.
+`docker compose up --build` with `DEMO_MODE=true` in `backend/.env`, then open http://localhost:3000. This runs the two parts as separate containers. To try the single container that Render uses, run `docker build -t tarnfield .` and start it with the settings in `render.yaml`. It has the Lyzr SDK only; `backend/Dockerfile` also has the other platforms'.

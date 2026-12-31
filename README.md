@@ -13,7 +13,7 @@ Tarnfield is fictional. So are the appetite guide, the businesses and the broker
 | Agent definitions | The six agents are [GitAgent](https://github.com/open-gitagent/gitagent-protocol) files in `backend/gitagent`, checked with its validator. The backend loads and runs them. See [docs/GITAGENT.md](docs/GITAGENT.md) |
 | Question assistant | **Ask a question** in the side menu answers from the saved records, with a link to the source of each statement. It is a seventh Lyzr agent outside the workflow, and it cannot change anything. Seven questions were answered on live Lyzr (GPT-5.2, 31 December 2026). It has not been measured on a larger set |
 | Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude, or on another model within Lyzr, by changing one line in `backend/gitagent/agent.yaml`. Google passed a one-call live check; OpenAI and Claude were tested only against stand-in servers. **None of the three has processed a full submission live.** See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
-| Deployment | Both Docker images build and run with 512 MB of memory each, tested with `docker compose` on 31 December 2026. `render.yaml` is ready. **Nothing is deployed yet.** See [docs/DEPLOY.md](docs/DEPLOY.md) |
+| Deployment | Ready for Render's free plan as one container. Tested in Docker under that plan's limits (0.1 CPU, 512 MB) on 31 December 2026. **Nothing is deployed yet.** See [docs/DEPLOY.md](docs/DEPLOY.md) |
 | Public demo mode | `DEMO_MODE=true` gives one-click sign-in, limits new assessments a day and loads samples 1 to 5 from agent replies saved from the live Lyzr runs. Those runs are labelled as saved |
 
 Without a key, agent runs are stored as "not configured" and the assessment fails visibly. The application never invents agent output.
@@ -131,13 +131,14 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LYZR.md](docs/LYZR.md
 cd backend; .venv\Scripts\python.exe -m pytest
 ```
 
-211 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
+212 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
 
 ## Deploy
 
 1. Push the repository to GitHub.
-2. On Render, choose New > Blueprint and select it. Enter `DEMO_PASSWORD` and `LYZR_API_KEY`.
-3. Set `BACKEND_URL` on the frontend to the backend's https address and redeploy the frontend. The address is fixed at build time.
+2. On Render, choose New > Blueprint and select it. Enter `LYZR_API_KEY`.
+
+The steps, limits and checks are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 Environment variables are described in `backend/.env.example` and `frontend/.env.example`.
 
