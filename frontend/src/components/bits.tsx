@@ -60,9 +60,16 @@ export function SourceLink({ refId, sources, onOpen, docs }: { refId: string; so
   );
 }
 
+/** One link when there is one source, otherwise a short list that opens on request. */
+export function Sources({ refs, sources, docs, onOpen }: { refs: string[]; sources: Record<string, Source>; docs: { id: number; filename: string }[]; onOpen: (refs: string | string[]) => void }) {
+  if (!refs.length) return null;
+  if (refs.length === 1) return <SourceLink refId={refs[0]} sources={sources} docs={docs} onOpen={onOpen} />;
+  return <details className="text-xs"><summary className="cursor-pointer font-medium text-primary">See {refs.length} sources</summary><ul className="mt-1.5 space-y-1 pl-4">{refs.map((r) => <li key={r}><SourceLink refId={r} sources={sources} docs={docs} onOpen={() => onOpen([r, ...refs])} /></li>)}</ul></details>;
+}
+
 export const Panel = ({ title, aside, children, className }: { title?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode; className?: string }) => (
-  <section className={cn("border-b bg-card px-5 py-4 last:border-b-0", className)}>
-    {title && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">{title}</h2>{aside}</div>}
+  <section className={cn("rounded-lg border bg-card px-6 py-5", className)}>
+    {title && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-semibold">{title}</h2>{aside}</div>}
     {children}
   </section>
 );

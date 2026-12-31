@@ -19,7 +19,7 @@ const VIEWS: Record<string, [string, (r: Row) => boolean]> = {
   decided: ["Decided", (r) => r.stage === "decided"],
 };
 const COLUMNS: [string, string, (r: Row) => string | number][] = [
-  ["reference", "ID", (r) => r.id], ["business", "Business", (r) => r.business_name.toLowerCase()], ["broker", "Broker", (r) => r.broker.toLowerCase()],
+  ["business", "Business", (r) => r.business_name.toLowerCase()],
   ["received", "Received", (r) => r.received_at], ["priority", "Priority", (r) => RANK[r.priority] ?? 0], ["criteria", "Checks", (r) => (r.colours.RED ?? 0) * 1000 + (r.colours.YELLOW ?? 0)],
   ["appetite", "Guide", (r) => r.appetite_status], ["tiv", "Insured value", (r) => r.tiv_status], ["stage", "Stage", (r) => r.stage], ["assigned", "Underwriter", (r) => r.assigned_to ?? "~"],
 ];
@@ -50,16 +50,15 @@ function Inbox() {
           <select aria-label="Priority" className={select} value={priority} onChange={(e) => setPriority(e.target.value)}><option value="">Any priority</option>{["urgent", "high", "normal", "low"].map((s) => <option key={s} value={s}>{words(s)}</option>)}</select>
         </div>
         <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-sm">
             <thead className="border-b bg-muted text-left"><tr>{COLUMNS.map(([k, label]) => (
-              <th key={k} className="px-2 py-2 font-semibold whitespace-nowrap" aria-sort={sort[0] === k ? (sort[1] === 1 ? "ascending" : "descending") : "none"}>
+              <th key={k} className="px-3 py-2.5 font-semibold whitespace-nowrap" aria-sort={sort[0] === k ? (sort[1] === 1 ? "ascending" : "descending") : "none"}>
                 <button type="button" className="inline-flex items-center gap-1" onClick={() => setSort(([c, d]) => [k, c === k ? (-d as 1 | -1) : 1])}>{label}{sort[0] === k && (sort[1] === 1 ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}</button></th>))}</tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className="cursor-pointer border-b last:border-0 hover:bg-[#f6f9fe]" onClick={() => router.push(`/submissions/${r.id}`)}>
-                <td className="px-2 py-2.5 whitespace-nowrap"><Link href={`/submissions/${r.id}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{r.reference}</Link></td>
-                <td className="min-w-40 px-2 font-semibold">{r.business_name}</td><td className="min-w-36 px-2 text-muted-foreground">{r.broker}</td><td className="px-2 whitespace-nowrap">{day(r.received_at)}</td>
-                <td className="px-2"><Status value={r.priority} /></td><td className="px-2"><Strip counts={r.colours} className="w-20" /></td><td className="px-2"><Status value={r.appetite_status} /></td>
-                <td className="px-2"><Status value={r.tiv_status} /></td><td className="px-2"><Status value={r.stage} /></td><td className="px-2 whitespace-nowrap">{r.assigned_to ?? <span className="text-muted-foreground">Unassigned</span>}</td>
+                <td className="min-w-64 px-3 py-3.5"><Link href={`/submissions/${r.id}`} className="font-semibold text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{r.business_name === "Name pending extraction" ? "Name not known yet" : r.business_name}</Link><span className="mt-0.5 block text-[13px] text-muted-foreground">{r.reference}, {r.broker}</span></td><td className="px-3 whitespace-nowrap">{day(r.received_at)}</td>
+                <td className="px-3"><Status value={r.priority} /></td><td className="px-3"><Strip counts={r.colours} className="w-20" /></td><td className="px-3"><Status value={r.appetite_status} /></td>
+                <td className="px-3"><Status value={r.tiv_status} /></td><td className="px-3"><Status value={r.stage} /></td><td className="px-3 whitespace-nowrap">{r.assigned_to ?? <span className="text-muted-foreground">Unassigned</span>}</td>
               </tr>))}</tbody>
           </table>
           {!rows.length && <p className="p-8 text-center text-sm text-muted-foreground">{error ?? (!data ? "Loading…" : data.length ? "No submissions match these filters." : "No submissions yet. Add one to start.")}</p>}

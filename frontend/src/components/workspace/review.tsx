@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Pencil } from "lucide-react";
-import { COLOURS, colourOf, ColourTag, Notice, ORDER, Panel, ReasonDialog, SourceLink, Status } from "@/components/bits";
+import { COLOURS, colourOf, ColourTag, Notice, ORDER, Panel, ReasonDialog, SourceLink, Sources, Status } from "@/components/bits";
 import { useCan } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ export type PaneProps = { d: Detail; open: (refs: string | string[]) => void; re
 
 export function Summary({ d, open, go }: PaneProps) {
   const r = d.recommendation;
-  if (d.assessment?.status === "wrong_documents") return <Panel title="This does not look like an insurance submission"><p className="max-w-[75ch] text-sm">{d.assessment.error} Use <b>Add documents</b> above. The rest of the checks have not run, and nobody has been asked for anything.</p></Panel>;
+  if (d.assessment?.status === "wrong_documents") return <Panel title="This does not look like an insurance submission"><p className="max-w-[75ch] text-sm">{d.assessment.error} Open <b>Manage</b> above and choose <b>Add documents</b>. The rest of the checks have not run, and nobody has been asked for anything.</p></Panel>;
   if (!r) return <Panel><Notice tone="bad">There is no summary, because the assessment did not complete.</Notice></Panel>;
   const SHOWN = 5;
   const next = { mandatory_referral: "decision", verify_tiv: "tiv", request_broker_clarification: "clarification", underwriter_review: "decision", run_again: "agents" }[r.system_action] ?? "assessment";
@@ -20,31 +20,33 @@ export function Summary({ d, open, go }: PaneProps) {
   const missing = d.findings.filter((f) => colourOf(f) === "YELLOW");
   return (
     <>
-      <Panel className="bg-[#eef4fd]">
+      <Panel className="border-[#bcd0ee] bg-[#eef4fd]">
         <p className="text-sm text-muted-foreground">Recommended next step</p>
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-lg font-bold">{words(r.system_action)}</p><Button size="sm" onClick={() => go(next)}>{{ tiv: "Check the figures", clarification: "Read the question", decision: "Go to decision", agents: "See what failed" }[next] ?? "See the checks"}</Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xl font-bold">{words(r.system_action)}</p><Button onClick={() => go(next)}>{{ tiv: "Check the figures", clarification: "Read the question", decision: "Go to decision", agents: "See what failed" }[next] ?? "See the checks"}</Button></div>
         <p className="mt-1 text-sm">{r.system_reason}{d.tiv.review && ` Since then, ${d.tiv.review.by} confirmed the insured value at ${money(d.tiv.verified_amount)}.`}</p>
         {r.agent_action && r.agent_action !== r.system_action && <p className="mt-2 text-sm text-muted-foreground">The summary agent suggested “{words(r.agent_action)}”. The workflow rules take precedence.</p>}
       </Panel>
       <Panel title="In short">
-        {r.executive_summary ? <p className="max-w-[75ch] font-semibold">{r.headline}</p> : <Notice tone="warn">The summary agent did not complete. The findings below are still valid.</Notice>}
-        {!!r.key_points.length && <ul className="mt-3 space-y-1.5 text-sm">{r.key_points.map((p, i) => <li key={i} className="flex gap-2"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" /><span>{p.text}{" "}
-          <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => go("assessment", p.finding_ids[0])}>See evidence</button></span></li>)}</ul>}
-        {r.executive_summary && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-primary">Read the full summary</summary><p className="mt-1 max-w-[75ch] leading-relaxed">{r.executive_summary}</p></details>}
+        {r.executive_summary ? <p className="max-w-[70ch] text-[17px] leading-relaxed">{r.headline}</p> : <Notice tone="warn">The summary agent did not complete. The findings below are still valid.</Notice>}
+        {(!!r.key_points.length || r.executive_summary) && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-primary">Read the full summary</summary>
+        {r.executive_summary && <p className="mt-3 max-w-[70ch]">{r.executive_summary}</p>}
+        {!!r.key_points.length && <ul className="mt-4 max-w-[70ch] space-y-3">{r.key_points.map((p, i) => <li key={i} className="flex gap-2"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" /><span>{p.text}{" "}
+          <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => go("assessment", p.finding_ids[0])}>See evidence</button></span></li>)}</ul>}</details>}
       </Panel>
       {[["Must be referred or settled", critical], ["Missing or does not match", missing]].map(([title, list]) => (list as Finding[]).length > 0 && (
         <Panel key={title as string} title={`${title} (${(list as Finding[]).length})`}><ul className="divide-y text-sm">{(list as Finding[]).slice(0, SHOWN).map((f) => (
-          <li key={f.id} className="flex items-start gap-3 py-2"><ColourTag colour={colourOf(f)} /><div className="min-w-0 flex-1"><button type="button" className="text-left font-medium hover:underline" onClick={() => go("assessment", f.id)}>{f.criterion}</button><p className="text-muted-foreground">{f.explanation}</p></div>
+          <li key={f.id} className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0"><ColourTag colour={colourOf(f)} /><div className="min-w-0 flex-1"><button type="button" className="text-left font-medium hover:underline" onClick={() => go("assessment", f.id)}>{f.criterion}</button><p className="text-muted-foreground">{f.explanation}</p></div>
             {f.evidence[0] && <button type="button" className="shrink-0 text-xs font-medium text-primary hover:underline" onClick={() => open(f.evidence)}>Show source</button>}</li>))}</ul>
-          {(list as Finding[]).length > SHOWN && <button type="button" className="mt-1 text-sm font-medium text-primary hover:underline" onClick={() => go("assessment")}>See all {(list as Finding[]).length}</button>}</Panel>))}
-      <Panel title="Why this priority"><p className="mb-2"><Status value={d.priority} /></p><ul className="list-disc pl-5 text-sm">{d.assessment?.priority_reasons.map((x) => <li key={x}>{x}</li>)}</ul></Panel>
+          {(list as Finding[]).length > SHOWN && <button type="button" className="mt-3 text-sm font-medium text-primary hover:underline" onClick={() => go("assessment")}>See all {(list as Finding[]).length}</button>}</Panel>))}
+      <Panel><p className="text-sm">{ORDER.map((c) => [c, d.findings.filter((f) => colourOf(f) === c).length] as const).filter(([, n]) => n).map(([c, n]) => <span key={c} className="mr-5 inline-flex items-center gap-1.5"><span aria-hidden className={cn("size-2.5 rounded-sm", COLOURS[c].fill)} />{n} {COLOURS[c].label.toLowerCase()}</span>)}<button type="button" className="font-medium text-primary hover:underline" onClick={() => go("assessment")}>See all checks</button></p>
+        <details className="mt-2 text-sm"><summary className="cursor-pointer font-medium text-primary">Why the priority is {words(d.priority).toLowerCase()}</summary><ul className="mt-1 list-disc pl-5">{d.assessment?.priority_reasons.map((x) => <li key={x}>{x}</li>)}</ul></details></Panel>
     </>
   );
 }
 
 function Confidence({ f }: { f: FieldRow }) {
   if (f.verification === "human_corrected") return <Status value="human_corrected" />;
-  return <span className="flex items-center gap-2 whitespace-nowrap"><Status value={f.verification} />{f.verification !== "missing" && <span className="text-xs text-muted-foreground" title="How clearly the agent says the source states this">{Math.round(Number(f.confidence) * 100)}%</span>}</span>;
+  return <span className="flex items-center justify-end gap-2 whitespace-nowrap">{f.verification === "matched" ? <span className="text-xs text-[#17573a]">{words(f.verification)}</span> : <Status value={f.verification} />}{f.verification !== "missing" && <span className="text-xs text-muted-foreground" title="How clearly the agent says the source states this">{Math.round(Number(f.confidence) * 100)}%</span>}</span>;
 }
 
 export function Facts({ d, open, reload, editable }: PaneProps) {
@@ -57,10 +59,10 @@ export function Facts({ d, open, reload, editable }: PaneProps) {
   const Table = ({ rows }: { rows: FieldRow[] }) => (
     <div className="overflow-x-auto"><table className="w-full text-sm"><tbody>{rows.map((f) => (
       <tr key={f.id} className="border-b align-top last:border-0">
-        <th className="w-44 py-2 pr-3 text-left font-normal text-muted-foreground">{words(f.name)}</th>
-        <td className="py-2 pr-3"><button type="button" disabled={!f.ref} onClick={() => f.ref && open(f.ref)} className="text-left font-medium enabled:hover:text-primary enabled:hover:underline">{show(f)}</button>
+        <th className="w-52 py-3 pr-4 text-left font-normal text-muted-foreground">{words(f.name)}</th>
+        <td className="py-3 pr-4"><button type="button" disabled={!f.ref} onClick={() => f.ref && open(f.ref)} className="text-left font-medium enabled:hover:text-primary enabled:hover:underline">{show(f)}</button>
           {f.note && <p className="text-xs text-muted-foreground">{f.note}</p>}<div>{f.ref && <SourceLink refId={f.ref} sources={d.sources} docs={d.documents} onOpen={open} />}</div></td>
-        <td className="py-2"><Confidence f={f} /></td>
+        <td className="py-3"><Confidence f={f} /></td>
         <td className="w-8 py-1.5">{can && <Button variant="ghost" size="icon-sm" aria-label={`Correct ${words(f.name)}`} onClick={() => start(f)}><Pencil /></Button>}</td>
       </tr>))}</tbody></table></div>);
   const groups = (entity: string) => { const m = new Map<string, FieldRow[]>(); d.fields.filter((f) => f.entity === entity).forEach((f) => { const k = `${f.document_id}|${f.entity_no}`; m.set(k, [...(m.get(k) ?? []), f]); }); return [...m.values()]; };
@@ -68,9 +70,9 @@ export function Facts({ d, open, reload, editable }: PaneProps) {
   return (
     <>
       <Panel><p className="text-sm text-muted-foreground">Select a value to see it in the original document. “Found at source” means the software checked that the cited line or cell contains the value.</p></Panel>
-      {business.map((g) => <Panel key={g.doc.id} title={`Business details from ${g.doc.filename}`}><Table rows={g.rows} /></Panel>)}
+      {business.map((g, i) => <Panel key={g.doc.id}><details open={i === 0}><summary className="cursor-pointer text-base font-semibold">Business details from {g.doc.filename}</summary><div className="pt-3"><Table rows={g.rows} /></div></details></Panel>)}
       <Panel title="Property">{groups("location").map((rows) => { const t = (n: string) => rows.find((r) => r.name === n)?.value; return (
-        <details key={rows[0].id} className="border-b py-2 last:border-0"><summary className="cursor-pointer text-sm"><b>Location {rows[0].entity_no}</b> {[t("address"), t("city"), t("state")].filter(Boolean).join(", ")} <span className="text-muted-foreground">({rows[0].document})</span></summary><div className="pt-1 pl-4"><Table rows={rows} /></div></details>); })}
+        <details key={rows[0].id} className="border-b py-3 last:border-0"><summary className="cursor-pointer text-sm"><b>Location {rows[0].entity_no}</b> {[t("address"), t("city"), t("state")].filter(Boolean).join(", ")} <span className="text-muted-foreground">({rows[0].document})</span></summary><div className="pt-1 pl-4"><Table rows={rows} /></div></details>); })}
         {!groups("location").length && <p className="text-sm text-muted-foreground">No locations were found.</p>}</Panel>
       <Panel title="Claims history">
         {d.recommendation?.claims_summary && <p className="mb-3 max-w-[75ch] text-sm">{d.recommendation.claims_summary}</p>}
@@ -93,29 +95,31 @@ const originName = (o: string) => (o.startsWith("agent:") ? `${words(o.slice(6))
 
 export function Assessment({ d, open, reload, editable, focus }: PaneProps & { focus?: number }) {
   const can = useCan()("finding.override") && editable;
-  const [filter, setFilter] = useState<Colour | "">("");
   const [edit, setEdit] = useState<Finding | null>(null);
   const [colour, setColour] = useState<Colour>("GREY");
-  const list = d.findings.filter((f) => !filter || colourOf(f) === filter).sort((a, b) => ORDER.indexOf(colourOf(a)) - ORDER.indexOf(colourOf(b)));
+  const row = (f: Finding) => (
+    <li key={f.id} id={`finding-${f.id}`} className={cn("scroll-mt-4 py-4 text-sm first:pt-0 last:pb-0", focus === f.id && "-mx-3 rounded bg-[#eef4fd] px-3 first:pt-4 last:pb-4")}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4"><p className="font-semibold">{f.criterion}</p>{f.is_exception && <span className="text-xs font-semibold text-[#8f1d16]">Referral required</span>}{f.unread && <span className="text-xs font-semibold text-[#6f4e00]">Could not be read. Correct it before deciding</span>}</div>
+      <p className="mt-0.5 max-w-[75ch]">{f.explanation}</p>
+      {f.override && <p className="mt-2 rounded bg-muted px-3 py-2">{f.override.by} changed this from {COLOURS[f.colour].label.toLowerCase()} on {when(f.override.at)}: {f.override.reason}</p>}
+      <div className="mt-1.5 flex flex-wrap items-start gap-x-5 gap-y-1">
+        {f.evidence[0] && <button type="button" className="font-medium text-primary hover:underline" onClick={() => open(f.evidence)}>Show source</button>}
+        <details open={focus === f.id || undefined} className="min-w-0 flex-1"><summary className="cursor-pointer font-medium text-primary">Details</summary>
+          <div className="mt-2 max-w-[75ch] space-y-2">
+            {f.recommended_action && <p><b className="font-semibold">What to do:</b> {f.recommended_action}</p>}
+            {f.rule_code && <p><b className="font-semibold">Rule {f.rule_code}{f.rule_page ? `, guide v${d.assessment?.guide_version} page ${f.rule_page}` : ""}:</b> {f.rule_text}</p>}
+            <p className="text-muted-foreground">{CATEGORY[f.category] ?? words(f.category)}, from {originName(f.origin)}</p>
+            <Sources refs={f.evidence} sources={d.sources} docs={d.documents} onOpen={open} />
+            {can && !f.is_exception && !f.unread && <Button variant="outline" size="sm" onClick={() => { setEdit(f); setColour(colourOf(f)); }}>Override</Button>}
+          </div></details>
+      </div>
+    </li>);
   return (
     <>
-      <Panel aside={undefined}><div className="flex flex-wrap gap-2" role="group" aria-label="Filter by colour">
-        <Button size="sm" variant={filter ? "outline" : "secondary"} onClick={() => setFilter("")}>All {d.findings.length}</Button>
-        {ORDER.map((c) => <Button key={c} size="sm" variant={filter === c ? "secondary" : "outline"} aria-pressed={filter === c} onClick={() => setFilter(filter === c ? "" : c)} title={COLOURS[c].meaning}><span className={cn("size-2.5 rounded-sm", COLOURS[c].fill)} />{COLOURS[c].label} {d.findings.filter((f) => colourOf(f) === c).length}</Button>)}
-      </div></Panel>
-      <ul className="divide-y bg-card">{list.map((f) => (
-        <li key={f.id} id={`finding-${f.id}`} className={cn("scroll-mt-4 px-5 py-3 text-sm", focus === f.id && "bg-[#eef4fd]")}>
-          <div className="flex items-start gap-3"><ColourTag colour={colourOf(f)} />
-            <div className="min-w-0 flex-1 space-y-1"><p className="font-semibold">{f.criterion}{f.is_exception && <span className="ml-2 text-xs font-semibold text-[#8f1d16]">Referral required</span>}{f.unread && <span className="ml-2 text-xs font-semibold text-[#6f4e00]">Could not be read. Correct it before deciding</span>}</p>
-              <p className="max-w-[75ch]">{f.explanation}</p>
-              {f.rule_code && <p className="text-xs text-muted-foreground" title={f.rule_text}>Rule {f.rule_code}{f.rule_page ? `, guide v${d.assessment?.guide_version} page ${f.rule_page}` : ""}: {f.rule_text}</p>}
-              {f.recommended_action && <p className="text-xs"><b className="font-semibold">Action:</b> {f.recommended_action}</p>}
-              {f.override && <p className="rounded bg-muted px-2 py-1 text-xs">{f.override.by} changed this from {COLOURS[f.colour].label.toLowerCase()} on {when(f.override.at)}: {f.override.reason}</p>}
-              <div className="flex flex-wrap gap-x-3 gap-y-0.5">{f.evidence.slice(0, 5).map((r) => <SourceLink key={r} refId={r} sources={d.sources} docs={d.documents} onOpen={() => open(f.evidence.length > 1 ? [r, ...f.evidence] : r)} />)}
-                <span className="text-xs text-muted-foreground">{CATEGORY[f.category] ?? words(f.category)}, from {originName(f.origin)}</span></div></div>
-            {can && !f.is_exception && !f.unread && <Button variant="ghost" size="sm" onClick={() => { setEdit(f); setColour(colourOf(f)); }}>Override</Button>}
-          </div></li>))}</ul>
-      {!list.length && <Panel><p className="text-sm text-muted-foreground">No checks to show.</p></Panel>}
+      {ORDER.map((c) => { const list = d.findings.filter((f) => colourOf(f) === c); if (!list.length) return null; const heading = <><span aria-hidden className={cn("mr-2 inline-block size-3 rounded-sm", COLOURS[c].fill)} />{COLOURS[c].label}: {COLOURS[c].meaning.toLowerCase()} ({list.length})</>; return c === "GREEN" && list.length < d.findings.length
+        ? <Panel key={c}><details open={list.some((f) => f.id === focus) || undefined}><summary className="cursor-pointer text-base font-semibold">{heading}</summary><ul className="mt-4 divide-y">{list.map(row)}</ul></details></Panel>
+        : <Panel key={c} title={<span>{heading}</span>}><ul className="divide-y">{list.map(row)}</ul></Panel>; })}
+      {!d.findings.length && <Panel><p className="text-sm text-muted-foreground">No checks to show.</p></Panel>}
       <ReasonDialog open={!!edit} onClose={() => setEdit(null)} title={`Override: ${edit?.criterion ?? ""}`} action="Save override" disabled={!!edit && colour === colourOf(edit)}
         onSave={async (reason) => { await api(`/findings/${edit!.id}/override`, { colour, reason }); await reload(); }}>
         <fieldset className="grid grid-cols-2 gap-2"><legend className="mb-1 text-sm font-medium">New colour</legend>{ORDER.map((c) => <label key={c} className="flex items-center gap-2 rounded border px-2 py-1.5 text-sm has-checked:border-primary has-checked:bg-secondary"><input type="radio" name="colour" checked={colour === c} onChange={() => setColour(c)} /><ColourTag colour={c} /></label>)}</fieldset>
