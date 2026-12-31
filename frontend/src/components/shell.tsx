@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext } from "react";
-import { BookOpenCheck, Gauge, Inbox, LogOut, ScrollText } from "lucide-react";
+import { BookOpenCheck, Gauge, Inbox, ListTodo, LogOut, ScrollText } from "lucide-react";
 import { api, useApi, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,7 @@ export const useMe = () => useContext(MeContext)!;
 export const useCan = () => { const me = useMe(); return (p: string) => me.permissions.includes(p); };
 
 const NAV = [
-  { href: "/", label: "Dashboard", icon: Gauge }, { href: "/submissions", label: "Submissions", icon: Inbox },
+  { href: "/", label: "My work", icon: ListTodo }, { href: "/submissions", label: "Submissions", icon: Inbox }, { href: "/dashboard", label: "Dashboard", icon: Gauge },
   { href: "/guide", label: "Appetite guide", icon: BookOpenCheck }, { href: "/audit", label: "Audit log", icon: ScrollText },
 ];
 

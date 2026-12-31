@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import audit
+from .. import audit, worklist
 from ..db import get_db
 from ..intake import add_documents, begin_assessment, create_submission, read_upload
 from ..models import (AgentExecution, Assessment, AuditEvent, Claim, ClarificationRequest, ClarificationRevision,
@@ -61,6 +61,11 @@ def list_submissions(db: Session = Depends(get_db), _: User = Depends(require("s
         c = colours.setdefault(current[aid], {})
         c[colour] = c.get(colour, 0) + 1
     return [{**brief(s), "colours": colours.get(s.id, {})} for s in subs]
+
+
+@router.get("/my-work")
+def my_work(db: Session = Depends(get_db), user: User = Depends(require("submission.read"))):
+    return worklist.for_user(db, user)
 
 
 @router.post("/submissions", status_code=201)
