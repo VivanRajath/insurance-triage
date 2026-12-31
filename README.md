@@ -2,6 +2,8 @@
 
 Reads broker submissions (PDF and Excel), checks them, and gives underwriters a short assessment in which every value links to its source. Six Lyzr ADK agents prepare the file. People make every insurance decision.
 
+**Live demo: https://tarnfield-flff.onrender.com** Choose a role to sign in; no password is needed. It sleeps when nobody uses it, so the first load can take about a minute. New assessments and the question assistant are switched off there to save agent credit.
+
 Tarnfield is fictional. So are the appetite guide, the businesses and the brokers.
 
 ## Status
@@ -13,7 +15,7 @@ Tarnfield is fictional. So are the appetite guide, the businesses and the broker
 | Agent definitions | The six agents are [GitAgent](https://github.com/open-gitagent/gitagent-protocol) files in `backend/gitagent`, checked with its validator. The backend loads and runs them. See [docs/GITAGENT.md](docs/GITAGENT.md) |
 | Question assistant | **Ask a question** in the side menu answers from the saved records, with a link to the source of each statement. It is a seventh Lyzr agent outside the workflow, and it cannot change anything. Seven questions were answered on live Lyzr (GPT-5.2, 31 December 2026). It has not been measured on a larger set |
 | Other agent platforms | The same agents can run on the OpenAI Agents SDK, Google ADK or Claude, or on another model within Lyzr, by changing one line in `backend/gitagent/agent.yaml`. Google passed a one-call live check; OpenAI and Claude were tested only against stand-in servers. **None of the three has processed a full submission live.** See [docs/PLATFORMS.md](docs/PLATFORMS.md) |
-| Deployment | Ready for Render's free plan as one container. Tested in Docker under that plan's limits (0.1 CPU, 512 MB) on 31 December 2026. **Nothing is deployed yet.** See [docs/DEPLOY.md](docs/DEPLOY.md) |
+| Deployment | Live on Render's free plan as one container since 31 December 2026, with samples 1 to 5 loaded from saved agent replies. See [docs/DEPLOY.md](docs/DEPLOY.md) |
 | Public demo mode | `DEMO_MODE=true` gives one-click sign-in, limits new assessments a day and loads samples 1 to 5 from agent replies saved from the live Lyzr runs. Those runs are labelled as saved |
 
 Without a key, agent runs are stored as "not configured" and the assessment fails visibly. The application never invents agent output.
