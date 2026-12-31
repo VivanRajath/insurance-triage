@@ -172,3 +172,14 @@ class SummaryOutput(Strict):
     clarification_needed: bool
     clarification_subject: str
     clarification_body: str
+
+
+# --- Question assistant (outside the workflow) ---
+class AskParagraph(Strict):
+    text: str
+    sources: list[str]
+
+
+class AskOutput(Strict):
+    found: bool
+    paragraphs: list[AskParagraph]

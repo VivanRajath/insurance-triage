@@ -18,7 +18,7 @@ IMMUTABLE_TABLES = [
     "documents",
     "source_references", "agent_executions", "extracted_fields", "locations", "property_schedules",
     "claims", "tiv_calculations", "findings", "recommendations", "clarification_revisions",
-    "human_reviews", "decisions", "audit_events",
+    "human_reviews", "decisions", "audit_events", "assistant_questions",
 ]
 
 Money = Numeric(18, 2)
@@ -415,6 +415,30 @@ class Decision(Base):
     mandatory_referral: Mapped[bool] = mapped_column(Boolean)
     created_at: Mapped[datetime] = ts()
     user: Mapped[User] = relationship(lazy="joined")
+
+
+class AssistantQuestion(Base):
+    """A question to the assistant, with the records it was given and its exact reply."""
+    __tablename__ = "assistant_questions"
+    id: Mapped[int] = pk()
+    user_id: Mapped[int] = fk("users.id")
+    conversation: Mapped[str] = mapped_column(String(40), index=True)
+    question: Mapped[str] = mapped_column(Text)
+    focus: Mapped[list] = mapped_column(JSONB, default=list)  # submissions it was given in full
+    status: Mapped[str] = mapped_column(String(20))
+    answer: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    platform: Mapped[str] = mapped_column(String(20))
+    live: Mapped[bool] = mapped_column(Boolean)
+    lyzr_agent_id: Mapped[str] = mapped_column(String(100), default="")
+    session_id: Mapped[str] = mapped_column(String(80), default="")
+    model: Mapped[str] = mapped_column(String(80), default="")
+    agent_version: Mapped[str] = mapped_column(String(40), default="")
+    attempts: Mapped[list] = mapped_column(JSONB, default=list)
+    input_text: Mapped[str] = deferred(mapped_column(Text, nullable=False))
+    raw_output: Mapped[str] = deferred(mapped_column(Text, nullable=False, default=""))
+    error: Mapped[str] = mapped_column(Text, default="")
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = ts()
 
 
 class AuditEvent(Base):

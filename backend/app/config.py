@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     demo_password: str = ""
     demo_mode: bool = False  # public demonstration: one-click sign-in, and a daily limit on new assessments
     demo_max_runs_per_day: int = 3  # 0 switches new assessments off
+    demo_max_questions_per_day: int = 20  # questions to the assistant; 0 switches it off
 
     agent_model: str = ""  # "platform:model" for all six agents, instead of what gitagent/agent.yaml says
     agent_platform: str = ""  # replaced by agent_model

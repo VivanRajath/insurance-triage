@@ -1,0 +1,8 @@
+spec_version: "0.1.0"
+name: ask
+version: 1.0.0
+description: "Answer a staff member's question from the saved records, with a source for each statement."
+extends: ../..
+metadata:
+  display_name: "Tarnfield Question Assistant"
+  output_schema: AskOutput

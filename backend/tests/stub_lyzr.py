@@ -106,7 +106,15 @@ def summary(msg):
             "clarification_body": f"[Test stub draft]\nPlease confirm:\n{ask}\n\nTarnfield Submissions Team" if yellow else ""}
 
 
+def question(msg):
+    """Repeats the first records that contain a word of the question."""
+    asked, records = msg.split("\n")[1].lower(), re.findall(r"^\[(R\d+)\] (.*)$", msg, re.M)
+    hits = [(i, t) for i, t in records if any(w in t.lower() for w in re.findall(r"[a-z]{5,}", asked))][:2]
+    return {"found": bool(hits), "paragraphs": [{"text": f"[Test stub] {t}", "sources": [i]} for i, t in hits] or [{"text": "[Test stub] Not recorded.", "sources": []}]}
+
+
 ANSWERS = {
+    "Question": question,
     "Extraction": extraction, "Appetite": appetite, "Summary": summary,
     "Validation": lambda m: {"discrepancies": [], "overall_comment": "stub"},
     "TIV": lambda m: {"explanation": "stub", "observations": []},

@@ -7,7 +7,7 @@ from sqlalchemy import select, text
 
 from . import audit, demo
 from .agents.gateway import AgentGateway
-from .api import auth, clients, platform, submissions
+from .api import ask, auth, clients, platform, submissions
 from .config import get_settings
 from .db import SessionLocal
 from .models import Assessment, Submission, now
@@ -41,6 +41,7 @@ app = FastAPI(title="Tarnfield Underwriting Intelligence Platform", lifespan=lif
 app.include_router(auth.router)
 app.include_router(submissions.router)
 app.include_router(clients.router)
+app.include_router(ask.router)
 app.include_router(platform.router)
 
 

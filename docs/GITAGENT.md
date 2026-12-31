@@ -15,6 +15,8 @@ backend/gitagent/
 
 `app/agents/definitions.py` loads these files when the backend starts, and stops with a clear error if one is incomplete. They are the only copy of the prompts. The model is chosen there too; see [PLATFORMS.md](PLATFORMS.md).
 
+A seventh folder, `agents/ask`, is the question assistant. It is not in the list in the top `agent.yaml`, because it is not a step in the workflow.
+
 ## Change an agent
 
 1. Edit its `RULES.md` or `SOUL.md`, and raise `version` in its `agent.yaml`.

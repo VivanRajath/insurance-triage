@@ -1,4 +1,5 @@
-"""The six specialised agents. One coordinated workflow; none of them talks to a user.
+"""The six specialised agents. One coordinated workflow; none of them talks to a user. ASSISTANT answers questions about
+the results and is not part of that workflow.
 
 They are defined as GitAgent (OpenGAP) files in backend/gitagent, so a change to an agent is a reviewed git commit:
 agent.yaml (name, version, model, output schema), SOUL.md (role and goal) and RULES.md (instructions).
@@ -67,18 +68,21 @@ def _manifest(folder: Path) -> dict:
     return yaml.safe_load((folder / "agent.yaml").read_text(encoding="utf-8"))
 
 
+def load_agent(root: Path, key: str, team: dict, common: str) -> AgentDef:
+    folder = root / "agents" / key
+    manifest = _manifest(folder)
+    meta, role, goal = manifest["metadata"], _section(folder / "SOUL.md", "Core Identity"), _section(folder / "SOUL.md", "Goal")
+    output, instructions = getattr(schemas, meta["output_schema"]), _body(folder / "RULES.md")
+    digest = hashlib.sha256("\n".join([role, goal, instructions, common]).encode()).hexdigest()[:12]
+    return AgentDef(key, meta["display_name"], role, goal, instructions, output, _models(manifest) or _models(team),
+                    f"{manifest['version']}+{digest}")
+
+
 def load(root: Path = ROOT) -> tuple[dict[str, AgentDef], str]:
     """A mistake in the files stops the application at start, not in the middle of an assessment."""
-    team, common, agents = _manifest(root), "\n" + _body(root / "RULES.md"), {}
-    for key in team["agents"]:
-        folder = root / "agents" / key
-        manifest = _manifest(folder)
-        meta, role, goal = manifest["metadata"], _section(folder / "SOUL.md", "Core Identity"), _section(folder / "SOUL.md", "Goal")
-        output, instructions = getattr(schemas, meta["output_schema"]), _body(folder / "RULES.md")
-        digest = hashlib.sha256("\n".join([role, goal, instructions, common]).encode()).hexdigest()[:12]
-        agents[key] = AgentDef(key, meta["display_name"], role, goal, instructions, output, _models(manifest) or _models(team),
-                               f"{manifest['version']}+{digest}")
-    return agents, common
+    team, common = _manifest(root), "\n" + _body(root / "RULES.md")
+    return {key: load_agent(root, key, team, common) for key in team["agents"]}, common
 
 
 AGENTS, COMMON = load()
+ASSISTANT = load_agent(ROOT, "ask", _manifest(ROOT), COMMON)

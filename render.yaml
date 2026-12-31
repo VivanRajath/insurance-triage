@@ -18,6 +18,7 @@ services:
       - { key: COOKIE_SECURE, value: "true" }
       - { key: DEMO_MODE, value: "true" }
       - { key: DEMO_MAX_RUNS_PER_DAY, value: "0" } # raise it when the Lyzr account has credit
+      - { key: DEMO_MAX_QUESTIONS_PER_DAY, value: "0" } # questions to the assistant; each one uses agent credit
       - { key: DEMO_PASSWORD, generateValue: true } # not needed by visitors: DEMO_MODE signs them in with one click
       - { key: LYZR_API_KEY, sync: false }
   - type: web

@@ -2,7 +2,6 @@
 import logging
 import time
 import uuid
-from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -19,7 +18,7 @@ log = logging.getLogger(__name__)
 class AgentResult:
     agent_key: str
     target: str
-    status: str  # succeeded | failed | not_configured
+    status: str  # succeeded | failed | not_configured | busy
     live: bool
     input_text: str
     platform: str = "lyzr"
@@ -82,29 +81,39 @@ class AgentGateway:
     def configured(self) -> bool:
         return not self.missing_key
 
-    def run(self, d: AgentDef, message: str, target: str = "") -> AgentResult:
+    def run(self, d: AgentDef, message: str, target: str = "", max_wait: float | None = None) -> AgentResult:
         """Never raises: a failure is a result, so the pipeline must deal with it openly.
 
-        Tries the agent's preferred model, then its fallbacks. Every attempt is kept, whichever model made it."""
+        Tries the agent's preferred model, then its fallbacks. Every attempt is kept, whichever model made it.
+        max_wait: seconds to wait for a turn on a platform that takes one call at a time, then give up as "busy"."""
         attempts, errors = [], []
         for spec in self.models(d):
-            res = self._on(self.make(spec), d, message, target)  # calls run in parallel, so each gets its own adapter
+            res = self._on(self.make(spec), d, message, target, max_wait)  # calls run in parallel, so each gets its own adapter
             attempts += [{**a, "attempt": len(attempts) + i, "model": spec} for i, a in enumerate(res.attempts, 1)]
             res.attempts = attempts
             if res.status == "succeeded":
+                return res
+            if res.status == "busy":
                 return res
             errors.append(res.error if len(self.models(d)) == 1 else f"{spec}: {res.error}")
         res.error = " Then ".join(errors)
         res.status = "failed" if attempts else "not_configured"
         return res
 
-    def _on(self, platform, d: AgentDef, message: str, target: str) -> AgentResult:
+    def _on(self, platform, d: AgentDef, message: str, target: str, max_wait: float | None) -> AgentResult:
         res = AgentResult(d.key, target, "failed", platform.live, message, platform.name, model=platform.model)
         if not platform.key:
             res.status, res.error = "not_configured", f"{platform.key_name} is not set, so this agent did not run."
             return res
-        with getattr(platform, "slots", None) or nullcontext():  # waiting for a turn is not counted as run time
+        slots = getattr(platform, "slots", None)
+        if slots and not slots.acquire(timeout=max_wait):  # waiting for a turn is not counted as run time
+            res.status, res.error = "busy", f"{platform.label} was still busy with other calls after {max_wait:g} seconds."
+            return res
+        try:
             return self._attempts(platform, d, message, res)
+        finally:
+            if slots:
+                slots.release()
 
     def _attempts(self, platform, d: AgentDef, message: str, res: AgentResult) -> AgentResult:
         started, prompt = time.monotonic(), message

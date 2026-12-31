@@ -45,9 +45,11 @@ function Workspace() {
   const [running, setRunning] = useState(true);
   const { data: d, error, reload } = useApi<Detail>(`/submissions/${id}${version ? `?assessment_id=${version}` : ""}`, running ? 2500 : undefined);
   const { data: people } = useApi<{ id: number; name: string; role_name: string }[]>("/underwriters");
-  const asked = useSearchParams().get("tab");
+  const params = useSearchParams();
+  const asked = params.get("tab"), source = params.get("source"); // the assistant links to an exact source
+  const [sourceShown, setSourceShown] = useState(!source);
   const [tab, setTab] = useState(TABS.some(([, s]) => s.some(([k]) => k === asked)) ? asked! : "summary");
-  const [focus, setFocus] = useState<number>();
+  const [focus, setFocus] = useState<number | undefined>(Number(params.get("finding")) || undefined);
   const [view, setView] = useState<View>({ doc: 0, page: 1, refs: [], nonce: 0 });
   const [docsOpen, setDocsOpen] = useState(false); // the results get the full width until somebody asks for a source
   const [managing, setManaging] = useState(false);
@@ -56,7 +58,8 @@ function Workspace() {
   const pane = useRef<HTMLDivElement>(null);
   const isRunning = !!d && d.runs.at(-1)?.status === "running";
   if (d && running !== isRunning) setRunning(isRunning);
-  useEffect(() => { if (tab === "assessment" && focus) document.getElementById(`finding-${focus}`)?.scrollIntoView({ block: "center" }); else pane.current?.scrollTo(0, 0); }, [tab, focus]);
+  const loaded = !!d;
+  useEffect(() => { if (tab === "assessment" && focus) document.getElementById(`finding-${focus}`)?.scrollIntoView({ block: "center" }); else pane.current?.scrollTo(0, 0); }, [tab, focus, loaded]);
   if (!d) return <p className="p-6 text-sm text-muted-foreground">{error ?? "Loading…"}</p>;
 
   const open = (refs: string | string[]) => {
@@ -65,6 +68,7 @@ function Workspace() {
     setDocsOpen(true);
     setView({ doc: s.document_id, page: s.page ?? 1, sheet: s.sheet ?? undefined, refs: list, nonce: view.nonce + 1 });
   };
+  if (!sourceShown) { setSourceShown(true); open(source!); }
   const go = (t: string, finding?: number) => { setTab(t); setFocus(finding); };
   const run = async (f: () => Promise<unknown>) => { setMessage(""); try { await f(); setVersion(null); setRunning(true); await reload(); } catch (e) { setMessage((e as Error).message); } };
   const editable = d.is_current && !isRunning && d.stage !== "decided";
@@ -133,6 +137,11 @@ function Workspace() {
   );
 }
 
+/** A new link to the same submission starts again at the place it names. */
+function Fresh() {
+  return <Workspace key={useSearchParams().toString()} />;
+}
+
 export default function Page() {
-  return <Suspense><Workspace /></Suspense>;
+  return <Suspense><Fresh /></Suspense>;
 }

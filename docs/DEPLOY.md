@@ -23,6 +23,7 @@ Checked on 31 December 2026 at [render.com/pricing](https://render.com/pricing):
 | Setting | Value in `render.yaml` | Effect |
 |---|---|---|
 | `DEMO_MODE` | `true` | One-click sign-in for the five demo users. Loads samples 1 to 5 once |
+| `DEMO_MAX_QUESTIONS_PER_DAY` | `0` | The question assistant is off, for the same reason. Set it to `20`, for example, to switch it on |
 | `DEMO_MAX_RUNS_PER_DAY` | `0` | New assessments are off, so visitors cannot spend agent credits. Set it to `3`, for example, once the Lyzr account has credit |
 | `DEMO_PASSWORD` | generated | Not needed by visitors |
 

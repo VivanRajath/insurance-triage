@@ -219,6 +219,8 @@ def test_guide_versions(flow, clients, runs):
 
 
 def test_history_is_immutable(runs, database, clients):
+    question = {"question": "How many submissions are there?", "conversation": "7c1f4c8e-8f0e-4c53-9b0a-0f8f6d1f1a11"}
+    assert clients["underwriter"].post("/api/ask", json=question).status_code == 200  # so that its table has a row to protect
     with database.connect() as c:
         for table in IMMUTABLE_TABLES:
             assert c.execute(text(f"SELECT count(*) FROM {table}")).scalar() > 0, table

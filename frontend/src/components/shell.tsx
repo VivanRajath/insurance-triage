@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext } from "react";
-import { BookOpenCheck, Building2, Gauge, Inbox, ListTodo, LogOut, ScrollText } from "lucide-react";
+import { createContext, useContext, useState } from "react";
+import { BookOpenCheck, Building2, Gauge, Inbox, ListTodo, LogOut, MessageCircleQuestion, ScrollText } from "lucide-react";
+import { Ask } from "@/components/ask";
 import { api, useApi, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ const NAV = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const [asking, setAsking] = useState(false);
   const { data: me, error } = useApi<Me>("/auth/me");
   const { data: sys } = useApi<{ agents_configured: boolean; agents_live: boolean; model: string; platform: string; key_name: string }>(me ? "/system/status" : null);
   if (!me) return <p className="p-8 text-sm text-muted-foreground">{error ?? "Loading…"}</p>;
@@ -35,6 +37,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            <button type="button" aria-expanded={asking} aria-label="Ask a question" onClick={() => setAsking(!asking)} className="flex items-center gap-2.5 rounded bg-white px-2.5 py-2 text-sm font-semibold text-navy hover:bg-white/90 lg:mt-4">
+              <MessageCircleQuestion className="size-4" aria-hidden /><span className="hidden sm:inline">Ask a question</span></button>
           </nav>
           <div className="ml-auto flex items-center gap-3 lg:mt-auto lg:ml-0 lg:block lg:px-2">
             <p className="hidden text-sm font-semibold sm:block">{me.name}<span className="block text-xs font-normal text-white/70">{me.role_name}</span></p>
@@ -47,6 +51,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {sys?.agents_configured && !sys.agents_live && <p role="alert" className="bg-[#8f1d16] px-6 py-2 text-sm font-semibold text-white">Test mode: agent output on this server comes from a local test stub, not from {sys.platform}.</p>}
           {children}
         </main>
+        <Ask open={asking} onClose={() => setAsking(false)} />
       </div>
     </MeContext.Provider>
   );
