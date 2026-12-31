@@ -30,7 +30,7 @@ On Lyzr, only models known to the installed `lyzr-adk` work. A wrong name stops 
 - **Without a commit:** `AGENT_MODEL=platform:model` in `.env` replaces the files' choice for all six agents.
 - **Fallback:** models listed under `fallback` are tried in order when the preferred one fails, for example when credit runs out. The list is empty because broker documents would then also go to that provider. Each attempt is stored with the model that made it.
 
-The choice applies to new assessments. Every agent run stores the platform and model that made it, so earlier results keep their label, and the **Agents** tab shows it.
+The choice applies to new assessments. Every agent run stores the platform and model that made it, so earlier results keep their label, and **History**, then **What the agents did**, shows it.
 
 ## How it works
 

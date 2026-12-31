@@ -104,13 +104,13 @@ export type Rule = {
 
 const WORDS: Record<string, string> = {
   lyzr: "Lyzr", openai: "OpenAI Agents SDK", google: "Google ADK", claude: "Claude",
-  tiv_verification: "TIV check needed", processing_failed: "Processing failed", ready_for_review: "Ready for review", awaiting_information: "Awaiting information",
-  within_appetite: "Within appetite", not_assessed: "Not assessed", needs_review: "Needs review", exception: "Exception: refer", verification_required: "Needs verification",
-  reconciled: "Reconciled", human_verified: "Verified by a person", not_calculated: "Not calculated", mandatory_referral: "Refer this submission",
-  verify_tiv: "Verify the insured values", request_broker_clarification: "Ask the broker for clarification", underwriter_review: "Underwriter review", run_again: "Run the assessment again",
+  tiv_verification: "Confirm insured value", wrong_documents: "Not insurance documents", processing: "Being read", processing_failed: "Processing failed", ready_for_review: "Ready for review", awaiting_information: "Awaiting information",
+  within_appetite: "Within guide", not_assessed: "Not assessed", needs_review: "Needs review", exception: "Outside guide: refer", verification_required: "Needs checking",
+  reconciled: "Figures agree", human_verified: "Confirmed by a person", not_calculated: "Not calculated", mandatory_referral: "Refer this submission",
+  verify_tiv: "Confirm the insured value", request_broker_clarification: "Ask the broker", underwriter_review: "Make a decision", run_again: "Run the assessment again",
   fein: "FEIN", naics_code: "NAICS code", gl_occurrence_limit: "GL occurrence limit", gl_aggregate_limit: "GL aggregate limit", total_insured_value: "Total insured value (TIV)",
-  finding_override: "Finding overridden", field_correction: "Value corrected", tiv_check: "TIV verified",
-  tiv: "TIV", matched: "Found at source", unmatched: "Does not match source", source_not_found: "Source not found", missing: "Not stated", human_corrected: "Corrected by a person",
+  finding_override: "Finding overridden", field_correction: "Value corrected", tiv_check: "Insured value confirmed",
+  tiv: "Insured value", matched: "Found at source", unmatched: "Does not match source", source_not_found: "Source not found", missing: "Not stated", human_corrected: "Corrected by a person",
 };
 export const words = (k: string) => WORDS[k] ?? (k.charAt(0).toUpperCase() + k.slice(1)).replaceAll("_", " ");
 export const money = (v: string | number | null | undefined) =>

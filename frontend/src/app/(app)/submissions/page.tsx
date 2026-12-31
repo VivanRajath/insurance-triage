@@ -14,14 +14,14 @@ const VIEWS: Record<string, [string, (r: Row) => boolean]> = {
   all: ["All submissions", () => true],
   review: ["Pending review", (r) => ["ready_for_review", "awaiting_information", "tiv_verification", "referred"].includes(r.stage)],
   referral: ["Mandatory referrals", (r) => r.mandatory_referral && r.stage !== "decided"],
-  tiv: ["TIV checks waiting", (r) => r.tiv_status === "verification_required" && r.stage !== "decided"],
-  missing: ["With yellow criteria", (r) => !!r.colours.YELLOW && r.stage !== "decided"],
+  tiv: ["Insured value to confirm", (r) => r.tiv_status === "verification_required" && r.stage !== "decided"],
+  missing: ["Missing information", (r) => !!r.colours.YELLOW && r.stage !== "decided"],
   decided: ["Decided", (r) => r.stage === "decided"],
 };
 const COLUMNS: [string, string, (r: Row) => string | number][] = [
   ["reference", "ID", (r) => r.id], ["business", "Business", (r) => r.business_name.toLowerCase()], ["broker", "Broker", (r) => r.broker.toLowerCase()],
-  ["received", "Received", (r) => r.received_at], ["priority", "Priority", (r) => RANK[r.priority] ?? 0], ["criteria", "Criteria", (r) => (r.colours.RED ?? 0) * 1000 + (r.colours.YELLOW ?? 0)],
-  ["appetite", "Appetite", (r) => r.appetite_status], ["tiv", "TIV", (r) => r.tiv_status], ["stage", "Stage", (r) => r.stage], ["assigned", "Underwriter", (r) => r.assigned_to ?? "~"],
+  ["received", "Received", (r) => r.received_at], ["priority", "Priority", (r) => RANK[r.priority] ?? 0], ["criteria", "Checks", (r) => (r.colours.RED ?? 0) * 1000 + (r.colours.YELLOW ?? 0)],
+  ["appetite", "Guide", (r) => r.appetite_status], ["tiv", "Insured value", (r) => r.tiv_status], ["stage", "Stage", (r) => r.stage], ["assigned", "Underwriter", (r) => r.assigned_to ?? "~"],
 ];
 const select = "h-8 rounded border border-input bg-card px-2 text-sm";
 

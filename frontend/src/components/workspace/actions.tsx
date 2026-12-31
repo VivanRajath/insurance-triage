@@ -19,7 +19,7 @@ function Verify({ d, reload }: PaneProps) {
   const bad = lines.some((l) => !/^\d+(\.\d{1,2})?$/.test(l.amount) || (!l.included && !l.note.trim()) || !l.label.trim());
   const total = lines.reduce((n, l) => n + (l.included ? Number(l.amount) || 0 : 0), 0);
   return (
-    <Panel title="Verify the TIV">
+    <Panel title="Confirm the insured value">
       <p className="mb-3 text-sm text-muted-foreground">Correct any amount, untick a location that should not count, or add a line. The server adds up the total.</p>
       <div className="space-y-2">{lines.map((l, i) => (
         <div key={i} className="grid items-center gap-2 text-sm sm:grid-cols-[auto_1fr_9rem_11rem]">
@@ -29,8 +29,8 @@ function Verify({ d, reload }: PaneProps) {
           <Input aria-label={`Note for ${l.label}`} value={l.note} placeholder={l.included ? "Note (optional)" : "Why is it left out?"} onChange={(e) => set(i, { note: e.target.value })} />
         </div>))}</div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3"><Button variant="outline" size="sm" onClick={() => setLines([...lines, { label: "", amount: "0", included: true, note: "" }])}>Add line</Button>
-        <span className="text-sm">Total <b className="ml-2 text-lg">{money(total)}</b></span><Button disabled={bad || total <= 0} onClick={() => setOpen(true)}>Verify TIV</Button></div>
-      <ReasonDialog open={open} onClose={() => setOpen(false)} title={`Verify TIV at ${money(total)}`} action="Verify TIV" onSave={async (reason) => { await api(`/submissions/${d.id}/tiv-verification`, { lines, reason }); await reload(); }}>
+        <span className="text-sm">Total <b className="ml-2 text-lg">{money(total)}</b></span><Button disabled={bad || total <= 0} onClick={() => setOpen(true)}>Confirm insured value</Button></div>
+      <ReasonDialog open={open} onClose={() => setOpen(false)} title={`Confirm the insured value at ${money(total)}`} action="Confirm insured value" onSave={async (reason) => { await api(`/submissions/${d.id}/tiv-verification`, { lines, reason }); await reload(); }}>
         <p className="text-sm text-muted-foreground">Explain what you checked and how each difference was settled.</p></ReasonDialog>
     </Panel>
   );
@@ -39,14 +39,15 @@ function Verify({ d, reload }: PaneProps) {
 export function TivPane(p: PaneProps) {
   const { d, open, editable } = p;
   const t = d.tiv, can = useCan()("tiv.verify") && editable;
-  if (!t.breakdown) return <Panel><Notice tone="warn">There is no TIV calculation for this assessment.</Notice></Panel>;
+  if (!t.breakdown) return <Panel><Notice tone="warn">There is no insured value calculation for this assessment.</Notice></Panel>;
   const figure = (label: string, v: string | null, off?: boolean) => <div className="px-4 py-3"><p className="text-sm text-muted-foreground">{label}</p><p className={cn("text-xl font-bold", off && "text-[#8f1d16]")}>{money(v)}</p></div>;
   const differs = (v: string | null) => v !== null && t.schedule_calculated_tiv !== null && Math.abs(Number(v) - Number(t.schedule_calculated_tiv)) > 1;
   return (
     <>
-      <Panel title="Insured values" aside={<Status value={t.state} />}>
-        <div className="grid divide-y rounded border sm:grid-cols-3 sm:divide-x sm:divide-y-0">{figure("Application", t.application_tiv, differs(t.application_tiv))}{figure("Schedule total", t.schedule_stated_tiv, differs(t.schedule_stated_tiv))}{figure("Sum of schedule rows", t.schedule_calculated_tiv)}</div>
-        <p className="mt-3 text-sm">{t.verified ? <>Verified TIV <b>{money(t.verified_amount)}</b>. Decision authority: <b>{t.required_role}</b>.</> : "Decision authority is not set, because the TIV is not verified."}</p>
+      <Panel title="Total insured value (TIV)" aside={<Status value={t.state} />}>
+        <p className="mb-3 text-sm text-muted-foreground">Everything the policy would cover: buildings, contents and lost business income. It decides who may approve the submission.</p>
+        <div className="grid divide-y rounded border sm:grid-cols-3 sm:divide-x sm:divide-y-0">{figure("Application form says", t.application_tiv, differs(t.application_tiv))}{figure("Property schedule says", t.schedule_stated_tiv, differs(t.schedule_stated_tiv))}{figure("Schedule rows add up to", t.schedule_calculated_tiv)}</div>
+        <p className="mt-3 text-sm">{t.verified ? <>Confirmed at <b>{money(t.verified_amount)}</b>. Who may decide: <b>{t.required_role}</b>.</> : "Nobody can quote or decline until a person confirms this value."}</p>
         {t.authority_reason && <div className="mt-2"><Notice tone="warn">{t.authority_reason}</Notice></div>}
         {t.review && <div className="mt-2 rounded bg-muted px-3 py-2 text-sm">Verified by {t.review.by} on {when(t.review.at)}: {t.review.reason}
           {t.review.lines.filter((l) => !l.included || l.note).map((l, i) => <p key={i} className="text-xs text-muted-foreground">{l.label}: {l.included ? money(l.amount) : "left out"}{l.note && `. ${l.note}`}</p>)}</div>}
@@ -101,14 +102,14 @@ export function ClarificationPane(p: PaneProps) {
   const [error, setError] = useState("");
   return (
     <>
-      <Panel title="Broker clarification" aside={can && !draft && <Button size="sm" variant="outline" onClick={() => setDraft({ subject: `${d.reference}: information needed for ${d.business_name}`, body: "" })}>Write a request</Button>}>
+      <Panel title="Questions to the broker" aside={can && !draft && <Button size="sm" variant="outline" onClick={() => setDraft({ subject: `${d.reference}: information needed for ${d.business_name}`, body: "" })}>Write a question</Button>}>
         <p className="text-sm text-muted-foreground">Nothing is sent until a person approves it. Any edit withdraws an earlier approval.</p>
         {draft && <div className="mt-3 space-y-2"><Input aria-label="Subject" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} /><Textarea aria-label="Message" className="min-h-40" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
           {error && <Notice tone="bad">{error}</Notice>}
           <div className="flex gap-2"><Button disabled={draft.body.trim().length < 10} onClick={async () => { try { await api(`/submissions/${d.id}/clarifications`, draft); setDraft(null); setError(""); await reload(); } catch (e) { setError((e as Error).message); } }}>Save draft</Button><Button variant="outline" onClick={() => setDraft(null)}>Cancel</Button></div></div>}
       </Panel>
       {d.clarifications.map((c) => <Request key={`${c.id}-${c.revisions.length}`} {...p} c={c} />)}
-      {!d.clarifications.length && !draft && <Panel><p className="text-sm">{d.recommendation?.system_action === "run_again" ? "No request was drafted, because part of this assessment did not complete. Run it again first, so the broker is not asked for something already sent." : "No clarification request has been drafted."}</p></Panel>}
+      {!d.clarifications.length && !draft && <Panel><p className="text-sm">{d.recommendation?.system_action === "run_again" ? "No request was drafted, because part of this assessment did not complete. Run it again first, so the broker is not asked for something already sent." : "No question has been drafted."}</p></Panel>}
     </>
   );
 }
@@ -126,10 +127,10 @@ export function DecisionPane({ d, open, reload, go, editable }: PaneProps) {
   const target = { 2: "Senior Underwriter", 3: "Chief Underwriting Officer" }[o.referral_target];
   return (
     <>
-      <Panel title="What the platform recommends">{r ? <><p className="font-semibold">{words(r.system_action)}</p><p className="text-sm">{r.system_reason}</p>{d.tiv.review && <p className="text-sm">Since then, {d.tiv.review.by} verified the TIV at {money(d.tiv.verified_amount)}.</p>}{r.rationale && <p className="mt-2 text-sm text-muted-foreground">Summary agent: {r.rationale}</p>}
+      <Panel title="What the platform recommends">{r ? <><p className="font-semibold">{words(r.system_action)}</p><p className="text-sm">{r.system_reason}</p>{d.tiv.review && <p className="text-sm">Since then, {d.tiv.review.by} confirmed the insured value at {money(d.tiv.verified_amount)}.</p>}{r.rationale && <p className="mt-2 text-sm text-muted-foreground">Summary agent: {r.rationale}</p>}
         <p className="mt-2 text-xs text-muted-foreground">This is a workflow step. It is stored separately from your decision and never suggests a quote or decline.</p></> : <p className="text-sm">No recommendation is available.</p>}</Panel>
-      <Panel title="Authority"><dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">{[["Verified TIV", d.tiv.verified ? money(d.tiv.verified_amount) : "Not verified"], ["Authority needed", d.tiv.required_role ?? "Not set"], ["Your role", me.role_name], ["Referral", d.mandatory_referral ? "Mandatory" : "Not required"]].map(([k, v]) => <div key={k}><dt className="text-muted-foreground">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>{d.tiv.authority_reason && <div className="mt-3"><Notice tone="warn">{d.tiv.authority_reason}</Notice></div>}</Panel>
-      {!!exceptions.length && <Panel title={`Appetite exceptions (${exceptions.length})`}><ul className="divide-y text-sm">{exceptions.map((f) => <li key={f.id} className="flex items-start gap-3 py-2"><ColourTag colour={colourOf(f)} /><div className="flex-1"><button type="button" className="text-left font-medium hover:underline" onClick={() => go("assessment", f.id)}>{f.criterion}</button><p className="text-muted-foreground">{f.explanation} Rule {f.rule_code}.</p></div>{f.evidence[0] && <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => open(f.evidence)}>Show source</button>}</li>)}</ul></Panel>}
+      <Panel title="Who may decide"><dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">{[["Insured value (TIV)", d.tiv.verified ? money(d.tiv.verified_amount) : "Not confirmed"], ["Role needed", d.tiv.required_role ?? "Not known yet"], ["Your role", me.role_name], ["Referral", d.mandatory_referral ? "Mandatory" : "Not required"]].map(([k, v]) => <div key={k}><dt className="text-muted-foreground">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>{d.tiv.authority_reason && <div className="mt-3"><Notice tone="warn">{d.tiv.authority_reason}</Notice></div>}</Panel>
+      {!!exceptions.length && <Panel title={`Exceptions to the appetite guide (${exceptions.length})`}><ul className="divide-y text-sm">{exceptions.map((f) => <li key={f.id} className="flex items-start gap-3 py-2"><ColourTag colour={colourOf(f)} /><div className="flex-1"><button type="button" className="text-left font-medium hover:underline" onClick={() => go("assessment", f.id)}>{f.criterion}</button><p className="text-muted-foreground">{f.explanation} Rule {f.rule_code}.</p></div>{f.evidence[0] && <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => open(f.evidence)}>Show source</button>}</li>)}</ul></Panel>}
       {(!!d.decisions.length || !!d.reviews.length) && <Panel title="Previous reviews and decisions"><ol className="space-y-2 text-sm">
         {[...d.decisions.map((x) => ({ at: x.created_at, title: `${words(x.outcome)}${x.referred_to ? ` to ${x.referred_to}` : ""}`, by: `${x.by} (${x.user_role})`, reason: x.reason, key: `d${x.id}` })), ...d.reviews.map((x) => ({ at: x.created_at, title: words(x.kind === "tiv_verification" ? "tiv_check" : x.kind), by: x.by, reason: x.reason, key: `r${x.id}` }))].sort((a, b) => a.at.localeCompare(b.at)).map((x) =>
           <li key={x.key} className="border-l-2 border-primary pl-3"><b className="font-semibold">{x.title}</b> <span className="text-muted-foreground">by {x.by}, {when(x.at)}</span><p>{x.reason}</p></li>)}</ol></Panel>}

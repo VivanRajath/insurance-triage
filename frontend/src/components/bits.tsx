@@ -8,10 +8,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { words, type Colour, type Finding, type Source } from "@/lib/api";
 
 export const COLOURS: Record<Colour, { label: string; meaning: string; fill: string; tag: string; icon: typeof HelpCircle }> = {
-  RED: { label: "Red", meaning: "Critical or must be referred", fill: "bg-[#c5352c]", tag: "bg-[#fbe9e7] text-[#8f1d16]", icon: AlertOctagon },
-  YELLOW: { label: "Yellow", meaning: "Missing or inconsistent", fill: "bg-[#e0a81c]", tag: "bg-[#fdf3d7] text-[#6f4e00]", icon: AlertTriangle },
+  RED: { label: "Red", meaning: "Must be referred or settled", fill: "bg-[#c5352c]", tag: "bg-[#fbe9e7] text-[#8f1d16]", icon: AlertOctagon },
+  YELLOW: { label: "Yellow", meaning: "Missing or does not match", fill: "bg-[#e0a81c]", tag: "bg-[#fdf3d7] text-[#6f4e00]", icon: AlertTriangle },
   GREY: { label: "Grey", meaning: "Needs judgement", fill: "bg-[#8a96a8]", tag: "bg-[#e9edf2] text-[#414e61]", icon: HelpCircle },
-  GREEN: { label: "Green", meaning: "Verified and in appetite", fill: "bg-[#2f8a57]", tag: "bg-[#e3f3ea] text-[#17573a]", icon: CheckCircle2 },
+  GREEN: { label: "Green", meaning: "Checked and within the guide", fill: "bg-[#2f8a57]", tag: "bg-[#e3f3ea] text-[#17573a]", icon: CheckCircle2 },
 };
 export const ORDER: Colour[] = ["RED", "YELLOW", "GREY", "GREEN"];
 export const colourOf = (f: Finding) => f.override?.colour ?? f.colour;
@@ -33,7 +33,7 @@ export function Strip({ counts, className }: { counts: Partial<Record<Colour, nu
 }
 
 const TONES: Record<string, string> = {
-  urgent: "bg-[#8f1d16] text-white", high: "bg-[#fbe9e7] text-[#8f1d16]", exception: "bg-[#fbe9e7] text-[#8f1d16]", processing_failed: "bg-[#fbe9e7] text-[#8f1d16]", failed: "bg-[#fbe9e7] text-[#8f1d16]",
+  urgent: "bg-[#8f1d16] text-white", high: "bg-[#fbe9e7] text-[#8f1d16]", exception: "bg-[#fbe9e7] text-[#8f1d16]", processing_failed: "bg-[#fbe9e7] text-[#8f1d16]", wrong_documents: "bg-[#fdf3d7] text-[#6f4e00]", failed: "bg-[#fbe9e7] text-[#8f1d16]",
   verification_required: "bg-[#fdf3d7] text-[#6f4e00]", tiv_verification: "bg-[#fdf3d7] text-[#6f4e00]", awaiting_information: "bg-[#fdf3d7] text-[#6f4e00]", pending_approval: "bg-[#fdf3d7] text-[#6f4e00]",
   unmatched: "bg-[#fdf3d7] text-[#6f4e00]", source_not_found: "bg-[#fdf3d7] text-[#6f4e00]", partial: "bg-[#fdf3d7] text-[#6f4e00]", not_configured: "bg-[#fdf3d7] text-[#6f4e00]",
   within_appetite: "bg-[#e3f3ea] text-[#17573a]", reconciled: "bg-[#e3f3ea] text-[#17573a]", human_verified: "bg-[#e3f3ea] text-[#17573a]", matched: "bg-[#e3f3ea] text-[#17573a]", approved: "bg-[#e3f3ea] text-[#17573a]",

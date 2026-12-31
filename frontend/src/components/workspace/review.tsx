@@ -12,7 +12,9 @@ export type PaneProps = { d: Detail; open: (refs: string | string[]) => void; re
 
 export function Summary({ d, open, go }: PaneProps) {
   const r = d.recommendation;
+  if (d.assessment?.status === "wrong_documents") return <Panel title="This does not look like an insurance submission"><p className="max-w-[75ch] text-sm">{d.assessment.error} Use <b>Add documents</b> above. The rest of the checks have not run, and nobody has been asked for anything.</p></Panel>;
   if (!r) return <Panel><Notice tone="bad">There is no summary, because the assessment did not complete.</Notice></Panel>;
+  const SHOWN = 5;
   const next = { mandatory_referral: "decision", verify_tiv: "tiv", request_broker_clarification: "clarification", underwriter_review: "decision", run_again: "agents" }[r.system_action] ?? "assessment";
   const critical = d.findings.filter((f) => colourOf(f) === "RED");
   const missing = d.findings.filter((f) => colourOf(f) === "YELLOW");
@@ -20,19 +22,21 @@ export function Summary({ d, open, go }: PaneProps) {
     <>
       <Panel className="bg-[#eef4fd]">
         <p className="text-sm text-muted-foreground">Recommended next step</p>
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-lg font-bold">{words(r.system_action)}</p><Button size="sm" onClick={() => go(next)}>Go to {next === "tiv" ? "TIV" : next}</Button></div>
-        <p className="mt-1 text-sm">{r.system_reason}{d.tiv.review && ` Since then, ${d.tiv.review.by} verified the TIV at ${money(d.tiv.verified_amount)}.`}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-lg font-bold">{words(r.system_action)}</p><Button size="sm" onClick={() => go(next)}>{{ tiv: "Check the figures", clarification: "Read the question", decision: "Go to decision", agents: "See what failed" }[next] ?? "See the checks"}</Button></div>
+        <p className="mt-1 text-sm">{r.system_reason}{d.tiv.review && ` Since then, ${d.tiv.review.by} confirmed the insured value at ${money(d.tiv.verified_amount)}.`}</p>
         {r.agent_action && r.agent_action !== r.system_action && <p className="mt-2 text-sm text-muted-foreground">The summary agent suggested “{words(r.agent_action)}”. The workflow rules take precedence.</p>}
       </Panel>
-      <Panel title="Executive summary">
-        {r.executive_summary ? <><p className="mb-2 font-semibold">{r.headline}</p><p className="max-w-[75ch] text-sm leading-relaxed">{r.executive_summary}</p></> : <Notice tone="warn">The summary agent did not complete. The findings below are still valid.</Notice>}
+      <Panel title="In short">
+        {r.executive_summary ? <p className="max-w-[75ch] font-semibold">{r.headline}</p> : <Notice tone="warn">The summary agent did not complete. The findings below are still valid.</Notice>}
         {!!r.key_points.length && <ul className="mt-3 space-y-1.5 text-sm">{r.key_points.map((p, i) => <li key={i} className="flex gap-2"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" /><span>{p.text}{" "}
           <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => go("assessment", p.finding_ids[0])}>See evidence</button></span></li>)}</ul>}
+        {r.executive_summary && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-primary">Read the full summary</summary><p className="mt-1 max-w-[75ch] leading-relaxed">{r.executive_summary}</p></details>}
       </Panel>
-      {[["Critical findings", critical], ["Missing or inconsistent", missing]].map(([title, list]) => (list as Finding[]).length > 0 && (
-        <Panel key={title as string} title={`${title} (${(list as Finding[]).length})`}><ul className="divide-y text-sm">{(list as Finding[]).map((f) => (
+      {[["Must be referred or settled", critical], ["Missing or does not match", missing]].map(([title, list]) => (list as Finding[]).length > 0 && (
+        <Panel key={title as string} title={`${title} (${(list as Finding[]).length})`}><ul className="divide-y text-sm">{(list as Finding[]).slice(0, SHOWN).map((f) => (
           <li key={f.id} className="flex items-start gap-3 py-2"><ColourTag colour={colourOf(f)} /><div className="min-w-0 flex-1"><button type="button" className="text-left font-medium hover:underline" onClick={() => go("assessment", f.id)}>{f.criterion}</button><p className="text-muted-foreground">{f.explanation}</p></div>
-            {f.evidence[0] && <button type="button" className="shrink-0 text-xs font-medium text-primary hover:underline" onClick={() => open(f.evidence)}>Show source</button>}</li>))}</ul></Panel>))}
+            {f.evidence[0] && <button type="button" className="shrink-0 text-xs font-medium text-primary hover:underline" onClick={() => open(f.evidence)}>Show source</button>}</li>))}</ul>
+          {(list as Finding[]).length > SHOWN && <button type="button" className="mt-1 text-sm font-medium text-primary hover:underline" onClick={() => go("assessment")}>See all {(list as Finding[]).length}</button>}</Panel>))}
       <Panel title="Why this priority"><p className="mb-2"><Status value={d.priority} /></p><ul className="list-disc pl-5 text-sm">{d.assessment?.priority_reasons.map((x) => <li key={x}>{x}</li>)}</ul></Panel>
     </>
   );
@@ -111,7 +115,7 @@ export function Assessment({ d, open, reload, editable, focus }: PaneProps & { f
                 <span className="text-xs text-muted-foreground">{CATEGORY[f.category] ?? words(f.category)}, from {originName(f.origin)}</span></div></div>
             {can && !f.is_exception && !f.unread && <Button variant="ghost" size="sm" onClick={() => { setEdit(f); setColour(colourOf(f)); }}>Override</Button>}
           </div></li>))}</ul>
-      {!list.length && <Panel><p className="text-sm text-muted-foreground">No criteria to show.</p></Panel>}
+      {!list.length && <Panel><p className="text-sm text-muted-foreground">No checks to show.</p></Panel>}
       <ReasonDialog open={!!edit} onClose={() => setEdit(null)} title={`Override: ${edit?.criterion ?? ""}`} action="Save override" disabled={!!edit && colour === colourOf(edit)}
         onSave={async (reason) => { await api(`/findings/${edit!.id}/override`, { colour, reason }); await reload(); }}>
         <fieldset className="grid grid-cols-2 gap-2"><legend className="mb-1 text-sm font-medium">New colour</legend>{ORDER.map((c) => <label key={c} className="flex items-center gap-2 rounded border px-2 py-1.5 text-sm has-checked:border-primary has-checked:bg-secondary"><input type="radio" name="colour" checked={colour === c} onChange={() => setColour(c)} /><ColourTag colour={c} /></label>)}</fieldset>
@@ -138,6 +142,6 @@ function Run({ e }: { e: Execution }) {
 }
 
 export const Agents = ({ d }: PaneProps) => (
-  <Panel title="Agent runs in this assessment"><p className="mb-2 text-sm text-muted-foreground">Each run keeps its exact input and reply. Agents read and explain. Totals, rules, colours and authority are calculated by the platform.</p>
+  <Panel title="What the agents did"><p className="mb-2 text-sm text-muted-foreground">Each run keeps its exact input and reply. Agents read and explain. Totals, rules, colours and authority are calculated by the platform.</p>
     {d.executions.map((e) => <Run key={e.id} e={e} />)}{!d.executions.length && <p className="text-sm">No agent has run yet.</p>}</Panel>
 );
