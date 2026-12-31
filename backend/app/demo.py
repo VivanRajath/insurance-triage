@@ -57,7 +57,7 @@ def load_samples() -> None:
     Safe on every restart: a sample whose files are already here is left alone, unless a restart cut its processing short."""
     from .agents.recorded import SavedReplies
     from .db import SessionLocal, engine
-    from .intake import add_documents, begin_assessment, create_submission
+    from .intake import add_documents, begin_assessment, create_submission, read_files
     try:
         with engine.begin() as lock, SessionLocal() as db:
             lock.execute(text("SELECT pg_advisory_xact_lock(7301)"))  # two servers starting together take turns
@@ -69,8 +69,9 @@ def load_samples() -> None:
                     if last and not (last.trigger == SAMPLE_TRIGGER and last.status == "failed"):
                         continue
                 else:
+                    files = read_files([(f.name, f.read_bytes()) for f in sorted(folder.iterdir())])
                     sub = create_submission(db, list(BROKERS)[SAMPLE_BROKER[folder.name[0]]], "", None)
-                    add_documents(db, sub, [(f.name, f.read_bytes()) for f in sorted(folder.iterdir())], None)
+                    add_documents(db, sub, files, None)
                 begin_assessment(db, sub, SAMPLE_TRIGGER, SavedReplies(RECORDED / f"{folder.name}.json"))
                 log.info("Loading sample %s as %s", folder.name, sub.reference)
     except Exception:

@@ -274,3 +274,25 @@ def test_no_quote_or_decline_until_the_appetite_check_finishes(flow, stub):
     new = flow.wait(d["id"])
     flow.verify(new)
     assert flow.decide(new, "underwriter", "quote").status_code == 201
+
+
+def test_reading_files_never_holds_up_other_people(flow, monkeypatch):
+    """Reading a scan can take a minute on a small server. Nobody else's sign-in or decision may wait for it."""
+    from sqlalchemy import text
+
+    from app import intake
+    from tests.conftest import SAMPLES
+    from app.db import engine
+    free, parse = [], intake.parse
+
+    def watched(kind, content):
+        with engine.connect() as c:
+            free.append(c.execute(text("SELECT pg_try_advisory_xact_lock(740011)")).scalar())  # the audit log's lock
+        return parse(kind, content)
+    monkeypatch.setattr(intake, "parse", watched)
+    d = flow.submit("2", only=".xlsx")
+    r = flow.c["assistant"].post(f"/api/submissions/{d['id']}/documents", files=[("files", (f.name, f.read_bytes())) for f in sorted(
+        next(SAMPLES.glob("2-*")).glob("*.pdf"))])
+    assert r.status_code == 200
+    flow.wait(d["id"])
+    assert len(free) == 4 and all(free)

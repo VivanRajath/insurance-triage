@@ -12,7 +12,7 @@ from app.agents.gateway import AgentGateway
 from app.config import get_settings
 from app.db import SessionLocal
 from app.demo import BROKERS, SAMPLE_BROKER, SAMPLES, USERS, email_of
-from app.intake import add_documents, begin_assessment, create_submission
+from app.intake import add_documents, begin_assessment, create_submission, read_files
 from app.models import AppetiteRule, Assessment, Broker, GuideVersion, Permission, Role, Submission, User, now
 from app.rules.appetite import DEFAULT_SETTINGS
 from app.rules.guide_data import RULES
@@ -52,8 +52,9 @@ def seed_samples(db) -> None:
         sys.exit(f"{agents.missing_key} is not set. Samples are only loaded when real agents can process them.")
     brokers = list(BROKERS)
     for folder in sorted(p for p in SAMPLES.iterdir() if p.is_dir() and re.match("[1-5]-", p.name)):
+        files = read_files([(f.name, f.read_bytes()) for f in sorted(folder.iterdir())])
         sub = create_submission(db, brokers[SAMPLE_BROKER[folder.name[0]]], "", None)
-        add_documents(db, sub, [(f.name, f.read_bytes()) for f in sorted(folder.iterdir())], None)
+        add_documents(db, sub, files, None)
         print(sub.reference, folder.name, "assessment", begin_assessment(db, sub, "Sample data"))
     from app.agents.pipeline import runner
     runner.shutdown(wait=True)

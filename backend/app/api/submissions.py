@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit, worklist
 from ..db import get_db
-from ..intake import add_documents, begin_assessment, create_submission, read_upload
+from ..intake import add_documents, begin_assessment, create_submission, read_files, read_upload
 from ..models import (AgentExecution, Assessment, AuditEvent, Claim, Client, ClarificationRequest, ClarificationRevision,
                       Decision, Document, ExtractedField, Finding, HumanReview, Location, Recommendation, SourceReference,
                       Submission, User)
@@ -76,7 +76,7 @@ def create(files: list[UploadFile] = File(...), broker: str = Form(..., min_leng
     client = db.get(Client, client_id) if client_id else None
     if client_id and not client:
         raise HTTPException(400, "Choose a client from the list")
-    uploads = [read_upload(f) for f in files]
+    uploads = read_files([read_upload(f) for f in files])
     sub = create_submission(db, broker.strip(), business_name.strip(), user, client)
     result = add_documents(db, sub, uploads, user)
     begin_assessment(db, sub, f"Submission created by {user.name}")
@@ -86,8 +86,9 @@ def create(files: list[UploadFile] = File(...), broker: str = Form(..., min_leng
 @router.post("/submissions/{sid}/documents")
 def upload_more(sid: int, files: list[UploadFile] = File(...), db: Session = Depends(get_db),
                 user: User = Depends(require("submission.create"))):
+    uploads = read_files([read_upload(f) for f in files])
     sub = open_sub(db, sid)
-    result = add_documents(db, sub, [read_upload(f) for f in files], user)
+    result = add_documents(db, sub, uploads, user)
     if result["added"]:
         begin_assessment(db, sub, f"Documents added by {user.name}")
     db.commit()

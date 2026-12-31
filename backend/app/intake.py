@@ -42,15 +42,25 @@ def create_submission(db: Session, broker_name: str, business_name: str, user: U
     return sub
 
 
-def add_documents(db: Session, sub: Submission, files: list[tuple[str, bytes]], user: User | None) -> dict:
-    added, duplicates = [], []
-    existing = {d.sha256: d.filename for d in db.scalars(select(Document).where(Document.submission_id == sub.id))}
-    count = len(existing)
+def read_files(files: list[tuple[str, bytes]]) -> list[tuple[str, bytes, str, dict]]:
+    """Reads the text of each file. Call it before the first database write: a scan can take a minute on a small
+    server, and the first write locks the audit log, so everybody else would wait."""
+    out = []
     for name, content in files:
         try:
             kind = sniff_kind(content)
         except UnsupportedFile as exc:
             raise HTTPException(415, f"{name}: {exc}")
+        out.append((name, content, kind, parse(kind, content)))
+    return out
+
+
+def add_documents(db: Session, sub: Submission, files: list[tuple[str, bytes, str, dict]], user: User | None) -> dict:
+    """Takes the result of read_files."""
+    added, duplicates = [], []
+    existing = {d.sha256: d.filename for d in db.scalars(select(Document).where(Document.submission_id == sub.id))}
+    count = len(existing)
+    for name, content, kind, parsed in files:
         sha = hashlib.sha256(content).hexdigest()
         if sha in existing:
             duplicates.append(name)
@@ -58,7 +68,7 @@ def add_documents(db: Session, sub: Submission, files: list[tuple[str, bytes]], 
                          submission_id=sub.id, user=user, data={"sha256": sha})
             continue
         count += 1
-        label, parsed = f"D{count}", parse(kind, content)
+        label = f"D{count}"
         doc = Document(submission_id=sub.id, label=label, filename=name, kind=kind, sha256=sha, size=len(content),
                        page_count=parsed["pages"], parse_status=parsed["status"], parse_notes=parsed["notes"],
                        content=content, parsed=parsed, uploaded_by_id=user.id if user else None)

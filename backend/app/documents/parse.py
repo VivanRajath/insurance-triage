@@ -6,6 +6,7 @@ Agents only ever see these segments and must cite their refs, which is what make
 every extracted value traceable and checkable.
 """
 import io
+import os
 import shutil
 
 import pdfplumber
@@ -40,6 +41,10 @@ def parse(kind: str, content: bytes) -> dict:
     except Exception as exc:  # damaged or encrypted files must stay visible, not crash intake
         return {"segments": [], "pages": 0, "status": "failed",
                 "notes": [f"File could not be read: {type(exc).__name__}: {exc}"]}
+
+
+# One thread: on a small server, Tesseract's four spend most of the time waiting for each other.
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 
 
 def _tesseract() -> bool:
