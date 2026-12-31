@@ -6,12 +6,12 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import audit
+from . import audit, clients
 from .agents import pipeline
 from .config import get_settings
 from .demo import check_daily_limit
 from .documents.parse import UnsupportedFile, parse, sniff_kind
-from .models import Assessment, Broker, Document, GuideVersion, SourceReference, Submission, User, now
+from .models import Assessment, Broker, Client, Document, GuideVersion, SourceReference, Submission, User, now
 
 
 def read_upload(f: UploadFile) -> tuple[str, bytes]:
@@ -23,18 +23,22 @@ def read_upload(f: UploadFile) -> tuple[str, bytes]:
     return name, content
 
 
-def create_submission(db: Session, broker_name: str, business_name: str, user: User | None) -> Submission:
+def create_submission(db: Session, broker_name: str, business_name: str, user: User | None, client: Client | None = None) -> Submission:
     broker = db.scalar(select(Broker).where(func.lower(Broker.name) == broker_name.lower()))
     if not broker:
         broker = Broker(name=broker_name)
         db.add(broker)
         db.flush()
-    sub = Submission(reference="pending", broker_id=broker.id, business_name=business_name or pipeline.PENDING_NAME)
+    sub = Submission(reference="pending", broker_id=broker.id, business_name=client.name if client else business_name or pipeline.PENDING_NAME)
     db.add(sub)
     db.flush()
     sub.reference = f"TRN-{now().year}-{sub.id:05d}"
     audit.record(db, "submission.received", f"Submission {sub.reference} received from {broker.name}",
                  submission_id=sub.id, user=user, data={"broker": broker.name})
+    if client:
+        clients.assign(db, sub, client, "Chosen when the submission was added.", user)
+    elif business_name:
+        clients.attach(db, sub, business_name, user=user)
     return sub
 
 

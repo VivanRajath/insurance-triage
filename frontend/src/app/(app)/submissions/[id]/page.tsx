@@ -1,10 +1,12 @@
 "use client";
+import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FilePlus2, PanelLeftClose, PanelLeftOpen, RefreshCw } from "lucide-react";
-import { COLOURS, colourOf, Notice, ORDER, Status } from "@/components/bits";
+import { COLOURS, colourOf, Notice, ORDER, ReasonDialog, Status } from "@/components/bits";
 import { useCan } from "@/components/shell";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ClarificationPane, DecisionPane, History, TivPane } from "@/components/workspace/actions";
 import { Agents, Assessment, Facts, Summary } from "@/components/workspace/review";
 import { Viewer, type View } from "@/components/workspace/viewer";
@@ -19,6 +21,22 @@ const TABS: [string, [string, string][]][] = [
   ["History", [["history", "Timeline"], ["agents", "What the agents did"]]],
 ];
 
+/** Files a submission under another client. The reason goes into the audit history. */
+function ChooseClient({ d, onClose, reload }: { d: Detail; onClose: () => void; reload: () => Promise<void> }) {
+  const { data } = useApi<{ clients: { id: number; reference: string; name: string }[] }>("/intake-options");
+  const [text, setText] = useState("");
+  const title = (c: { reference: string; name: string }) => `${c.name} (${c.reference})`;
+  const chosen = data?.clients.find((c) => title(c) === text && c.id !== d.client_id);
+  return (
+    <ReasonDialog open onClose={onClose} title={d.client_id ? "Change the client" : "Choose the client"} action="Save" disabled={!chosen}
+      onSave={async (reason) => { await api(`/submissions/${d.id}/client`, { client_id: chosen!.id, reason }); await reload(); }}>
+      <label className="block text-sm font-medium">Client<Input className="mt-1" list="all-clients" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a name, then pick from the list" /></label>
+      <datalist id="all-clients">{data?.clients.filter((c) => c.id !== d.client_id).map((c) => <option key={c.id} value={title(c)} />)}</datalist>
+      <p className="text-sm text-muted-foreground">Not in the list? Add it on the Clients page first.</p>
+    </ReasonDialog>
+  );
+}
+
 function Workspace() {
   const { id } = useParams<{ id: string }>();
   const can = useCan();
@@ -32,6 +50,7 @@ function Workspace() {
   const [view, setView] = useState<View>({ doc: 0, page: 1, refs: [], nonce: 0 });
   const [docsOpen, setDocsOpen] = useState(true);
   const [message, setMessage] = useState("");
+  const [choosing, setChoosing] = useState(false);
   const pane = useRef<HTMLDivElement>(null);
   const isRunning = !!d && d.runs.at(-1)?.status === "running";
   if (d && running !== isRunning) setRunning(isRunning);
@@ -56,7 +75,9 @@ function Workspace() {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="border-b bg-card px-5 pt-4 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h1 className="text-xl font-bold">{d.business_name}</h1><p className="text-sm text-muted-foreground">{d.reference} from {d.broker}, received {day(d.received_at)}</p></div>
+          <div><h1 className="text-xl font-bold">{d.business_name}</h1><p className="text-sm text-muted-foreground">{d.reference} from {d.broker}, received {day(d.received_at)}</p>
+            <p className="text-sm">{d.client_id ? <>Client <Link href={`/clients/${d.client_id}`} className="font-medium text-primary hover:underline">{d.client_name}, {d.client_reference}</Link></> : "No client yet"}
+              {can("submission.create") && !isRunning && <button type="button" className="ml-3 text-xs font-medium text-primary hover:underline" onClick={() => setChoosing(true)}>{d.client_id ? "Change" : "Choose client"}</button>}</p></div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <Status value={d.stage} /><Status value={d.priority} />
             <select aria-label="Assigned underwriter" disabled={!can("submission.assign")} className="h-8 w-44 rounded border border-input bg-card px-2" value={d.assigned_to_id ?? ""} onChange={(e) => run(() => api(`/submissions/${d.id}/assign`, { user_id: Number(e.target.value) || null }))}>
@@ -83,6 +104,7 @@ function Workspace() {
           {d.executions.some((e) => !e.live && e.status !== "not_configured") && <Notice tone="bad">These results came from a test stub, not from real agents.</Notice>}
         </div>
       </header>
+      {choosing && <ChooseClient d={d} onClose={() => setChoosing(false)} reload={reload} />}
       <div className={cn("grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)]", docsOpen && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>
         {docsOpen && <div className="h-[70vh] min-h-0 border-r lg:h-auto"><Viewer docs={d.documents} sources={d.sources} view={view} setView={setView} /></div>}
         <div className="flex min-h-0 min-w-0 flex-col">

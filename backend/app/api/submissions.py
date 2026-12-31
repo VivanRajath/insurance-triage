@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from .. import audit, worklist
 from ..db import get_db
 from ..intake import add_documents, begin_assessment, create_submission, read_upload
-from ..models import (AgentExecution, Assessment, AuditEvent, Claim, ClarificationRequest, ClarificationRevision,
+from ..models import (AgentExecution, Assessment, AuditEvent, Claim, Client, ClarificationRequest, ClarificationRevision,
                       Decision, Document, ExtractedField, Finding, HumanReview, Location, Recommendation, SourceReference,
                       Submission, User)
 from ..rules.authority import RANK_NAMES
@@ -47,6 +47,7 @@ def open_sub(db: Session, sid: int) -> Submission:
 
 def brief(s: Submission) -> dict:
     return {"id": s.id, "reference": s.reference, "business_name": s.business_name, "broker": s.broker.name,
+            "client_id": s.client_id, "client_reference": s.client.reference if s.client else None, "client_name": s.client.name if s.client else None,
             "received_at": s.received_at.isoformat(), "stage": s.stage, "priority": s.priority,
             "appetite_status": s.appetite_status, "tiv_status": s.tiv_status, "mandatory_referral": s.mandatory_referral,
             "assigned_to": s.assigned_to.name if s.assigned_to else None, "assigned_to_id": s.assigned_to_id}
@@ -70,10 +71,13 @@ def my_work(db: Session = Depends(get_db), user: User = Depends(require("submiss
 
 @router.post("/submissions", status_code=201)
 def create(files: list[UploadFile] = File(...), broker: str = Form(..., min_length=2, max_length=200),
-           business_name: str = Form("", max_length=200), db: Session = Depends(get_db),
+           business_name: str = Form("", max_length=200), client_id: int | None = Form(None), db: Session = Depends(get_db),
            user: User = Depends(require("submission.create"))):
+    client = db.get(Client, client_id) if client_id else None
+    if client_id and not client:
+        raise HTTPException(400, "Choose a client from the list")
     uploads = [read_upload(f) for f in files]
-    sub = create_submission(db, broker.strip(), business_name.strip(), user)
+    sub = create_submission(db, broker.strip(), business_name.strip(), user, client)
     result = add_documents(db, sub, uploads, user)
     begin_assessment(db, sub, f"Submission created by {user.name}")
     return {"id": sub.id, "reference": sub.reference, **result}

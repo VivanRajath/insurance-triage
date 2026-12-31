@@ -81,6 +81,23 @@ class Broker(Base):
     email: Mapped[str] = mapped_column(String(200), default="")
 
 
+class Client(Base):
+    """The business being insured. Every submission for it is filed here, whichever broker sent it."""
+    __tablename__ = "clients"
+    __table_args__ = (Index("one_client_per_fein", "fein", unique=True, postgresql_where=text("fein <> ''")),)
+    id: Mapped[int] = pk()
+    name: Mapped[str] = mapped_column(String(200))
+    name_key: Mapped[str] = mapped_column(String(200), index=True)  # the name without case and punctuation, for matching
+    fein: Mapped[str] = mapped_column(String(20), default="")
+    email: Mapped[str] = mapped_column(String(200), default="")
+    created_at: Mapped[datetime] = ts()
+    created_by_id: Mapped[int | None] = fk("users.id", True)
+
+    @property
+    def reference(self) -> str:
+        return f"CL-{self.id:05d}"
+
+
 # ---------- appetite guide ----------
 class GuideVersion(Base):
     __tablename__ = "appetite_guide_versions"
@@ -126,6 +143,7 @@ class Submission(Base):
     reference: Mapped[str] = mapped_column(String(30), unique=True)
     business_name: Mapped[str] = mapped_column(String(200))
     broker_id: Mapped[int] = fk("brokers.id")
+    client_id: Mapped[int | None] = fk("clients.id", True)  # empty until the business is known
     received_at: Mapped[datetime] = ts()
     stage: Mapped[str] = mapped_column(String(40), default="received", index=True)
     priority: Mapped[str] = mapped_column(String(20), default="unrated")
@@ -136,6 +154,7 @@ class Submission(Base):
     current_assessment_id: Mapped[int | None] = mapped_column(Integer)
     assigned_to_id: Mapped[int | None] = fk("users.id", True)
     broker: Mapped[Broker] = relationship(lazy="joined")
+    client: Mapped[Client | None] = relationship(lazy="joined")
     assigned_to: Mapped[User | None] = relationship(lazy="joined")
     documents: Mapped[list["Document"]] = relationship(order_by="Document.id")
 

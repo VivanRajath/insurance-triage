@@ -111,6 +111,7 @@ These come from the brief and are enforced by the server, not only by the screen
 - The person who refers an exception cannot also make the final decision on it.
 - Once an exception is found, correcting a value does not remove the duty to refer.
 - Assistants may verify a TIV and approve broker requests.
+- Submissions are filed under a client by tax number (FEIN), then by name. The same name with two tax numbers is two clients, and an unclear name waits for a person. A client is a record, not a login.
 - The priority score, and claims counted over five years.
 
 ## Technical decisions
@@ -129,7 +130,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LYZR.md](docs/LYZR.md
 cd backend; .venv\Scripts\python.exe -m pytest
 ```
 
-190 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
+199 tests use the real API, PostgreSQL, sample files and agent SDKs. Only the agent *servers* are replaced, by `tests/stub_lyzr.py` and `tests/stub_platforms.py`. Without `requirements-platforms.txt`, the tests for the other platforms are skipped. They show that the platform behaves correctly for given agent output. **They say nothing about how well a real model reads documents.** The tests wipe and rebuild `tarnfield_test`, and refuse any database whose name does not end in `_test`.
 
 ## Deploy
 

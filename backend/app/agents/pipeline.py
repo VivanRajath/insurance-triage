@@ -18,7 +18,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import audit
+from .. import audit, clients
 from ..db import SessionLocal
 from ..documents.evidence import check, read_date, read_money, read_year, valid_refs
 from ..documents.parse import agent_chunks
@@ -128,6 +128,7 @@ class Pipeline:
         self.agent_failed = False  # running again can cure this; a damaged file it cannot
         self.not_read: list[str] = []  # labels of files with a part that no agent has read
         self.findings: list[Finding] = []
+        self.client_note = ""
 
     # ---------- helpers ----------
     def step(self, name: str):
@@ -357,6 +358,9 @@ class Pipeline:
         name = self.best("company_name")
         if name and self.sub.business_name == PENDING_NAME:
             self.sub.business_name = name.value[:200]
+        fein = self.best("fein")
+        if name and self.ok(name):  # a name nobody could find in the document must not file it anywhere
+            self.client_note = clients.attach(self.db, self.sub, name.value, fein.value if fein and self.ok(fein) else "")
 
     def best(self, name: str, types=("application",)) -> ExtractedField | None:
         found = [f for f in self.fields if f.entity == "business" and f.name == name and f.value
@@ -490,6 +494,7 @@ class Pipeline:
             if others:
                 self.add("checks", "documentation", f"{doc.filename} was also sent before", c["judgement"],
                          f"The identical file is attached to {', '.join(others)}.", action="Check for a duplicate submission.")
+        self.client_check()
         self.same_fein()
         weak = [f for f in self.fields if f.verification in ("unmatched", "source_not_found")]
         if weak:
@@ -506,6 +511,12 @@ class Pipeline:
                      if field_key(field) == key and self.types.get(label) == "application"]
             self.add("checks", "documentation", f"{REQUIRED_FACTS[key]} not given", c["missing"],
                      " ".join(["No document in this submission states it.", *notes]), action="Ask the broker for this information.")
+
+    def client_check(self):
+        if self.client_note:
+            sources = [f for f in (self.best("company_name"), self.best("fein")) if f]
+            self.add("checks", "consistency", "Check the client record", self.settings["colours"]["judgement"], self.client_note,
+                     [self.ref_of(f) for f in sources], "Check which client this is. You can change it beside the business name.")
 
     def same_fein(self):
         """The same business from another broker rarely has identical files, but it has the same tax number."""

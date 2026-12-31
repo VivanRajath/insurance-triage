@@ -47,7 +47,7 @@ export function useApi<T>(path: string | null, every?: number) {
 export type Colour = "RED" | "YELLOW" | "GREEN" | "GREY";
 export type Me = { id: number; name: string; role: string; role_name: string; rank: number; permissions: string[] };
 export type Row = {
-  id: number; reference: string; business_name: string; broker: string; received_at: string; stage: string; priority: string;
+  id: number; reference: string; business_name: string; broker: string; client_id: number | null; client_reference: string | null; client_name: string | null; received_at: string; stage: string; priority: string;
   appetite_status: string; tiv_status: string; mandatory_referral: boolean; assigned_to: string | null; assigned_to_id: number | null;
   colours: Partial<Record<Colour, number>>;
 };
