@@ -6,12 +6,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import audit, worklist
+from .. import audit, own_key, worklist
 from ..db import get_db
 from ..intake import add_documents, begin_assessment, create_submission, read_files, read_upload
 from ..models import (AgentExecution, Assessment, AuditEvent, Claim, Client, ClarificationRequest, ClarificationRevision,
                       Decision, Document, ExtractedField, Finding, HumanReview, Location, Recommendation, SourceReference,
                       Submission, User)
+from ..own_key import OwnKey
 from ..rules.authority import RANK_NAMES
 from ..security import require
 from ..workflow import authority_for, needs_reassessment, options_for, refresh_stage, tiv_state
@@ -72,34 +73,35 @@ def my_work(db: Session = Depends(get_db), user: User = Depends(require("submiss
 @router.post("/submissions", status_code=201)
 def create(files: list[UploadFile] = File(...), broker: str = Form(..., min_length=2, max_length=200),
            business_name: str = Form("", max_length=200), client_id: int | None = Form(None), db: Session = Depends(get_db),
-           user: User = Depends(require("submission.create"))):
+           user: User = Depends(require("submission.create")), own: OwnKey | None = Depends(own_key.current)):
     client = db.get(Client, client_id) if client_id else None
     if client_id and not client:
         raise HTTPException(400, "Choose a client from the list")
     uploads = read_files([read_upload(f) for f in files])
     sub = create_submission(db, broker.strip(), business_name.strip(), user, client)
     result = add_documents(db, sub, uploads, user)
-    begin_assessment(db, sub, f"Submission created by {user.name}")
+    begin_assessment(db, sub, f"Submission created by {user.name}", own=own)
     return {"id": sub.id, "reference": sub.reference, **result}
 
 
 @router.post("/submissions/{sid}/documents")
 def upload_more(sid: int, files: list[UploadFile] = File(...), db: Session = Depends(get_db),
-                user: User = Depends(require("submission.create"))):
+                user: User = Depends(require("submission.create")), own: OwnKey | None = Depends(own_key.current)):
     uploads = read_files([read_upload(f) for f in files])
     sub = open_sub(db, sid)
     result = add_documents(db, sub, uploads, user)
     if result["added"]:
-        begin_assessment(db, sub, f"Documents added by {user.name}")
+        begin_assessment(db, sub, f"Documents added by {user.name}", own=own)
     db.commit()
     return result
 
 
 @router.post("/submissions/{sid}/assess")
-def assess(sid: int, db: Session = Depends(get_db), user: User = Depends(require("submission.process"))):
+def assess(sid: int, db: Session = Depends(get_db), user: User = Depends(require("submission.process")),
+           own: OwnKey | None = Depends(own_key.current)):
     sub = locked(db, sid)
     audit.record(db, "assessment.requested", "New assessment requested", submission_id=sid, user=user)
-    return {"assessment_id": begin_assessment(db, sub, f"Requested by {user.name}")}
+    return {"assessment_id": begin_assessment(db, sub, f"Requested by {user.name}", own=own)}
 
 
 class Assign(BaseModel):

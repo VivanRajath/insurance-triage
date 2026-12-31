@@ -171,7 +171,7 @@ class Pipeline:
     def execute(self):
         audit.record(self.db, "assessment.started", f"Assessment v{self.a.version} started", submission_id=self.sub.id,
                      data={"assessment_id": self.a.id, "guide_version": self.guide.version,
-                           "documents": self.a.documents_used, "trigger": self.a.trigger})
+                           "documents": self.a.documents_used, "trigger": self.a.trigger, "own_key": self.a.own_key})
         self.step("Classifying and extracting documents")
         self.extract()
         if not self.types:

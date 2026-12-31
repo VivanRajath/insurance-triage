@@ -7,7 +7,7 @@ from sqlalchemy import select, text
 
 from . import audit, demo
 from .agents.gateway import AgentGateway
-from .api import ask, auth, clients, platform, submissions
+from .api import ask, auth, clients, platform, settings, submissions
 from .config import get_settings
 from .db import SessionLocal
 from .models import Assessment, Submission, now
@@ -43,6 +43,7 @@ app.include_router(submissions.router)
 app.include_router(clients.router)
 app.include_router(ask.router)
 app.include_router(platform.router)
+app.include_router(settings.router)
 
 
 @app.get("/api/health")

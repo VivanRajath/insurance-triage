@@ -22,7 +22,7 @@ Measured on 31 December 2026 in Docker on a PC, limited to the free plan's 0.1 C
 | One-click sign-in | 0.3 s |
 | Opening a page | 0.3 to 2.5 s |
 
-It used 214 MB of memory after loading the samples. Render's own times may differ.
+It used 214 MB of memory after loading the samples, and 382 MB after one submission each through the Google, OpenAI and Claude SDKs (with stand-in servers). Render's own times may differ.
 
 ## Steps
 
@@ -41,6 +41,8 @@ It used 214 MB of memory after loading the samples. Render's own times may diffe
 | `DEMO_MAX_QUESTIONS_PER_DAY` | `0` | The question assistant is off, for the same reason. Set it to `20`, for example, to switch it on |
 | `DEMO_MAX_RUNS_PER_DAY` | `0` | New assessments are off, so visitors cannot spend agent credits. Set it to `3`, for example, once the Lyzr account has credit |
 | `DEMO_PASSWORD` | generated | Not needed by visitors |
+
+Visitors can still run the agents with their own key, which they add in **Settings**. Those runs cost you nothing and ignore both limits.
 
 The samples use agent replies saved from live Lyzr runs on 31 December 2026 (`samples/recorded`). The evidence checks, totals, rules and colours run again on the server, and the screen says that the replies were saved.
 
@@ -62,4 +64,4 @@ Use a private browser window, so that no earlier sign-in helps.
 
 ## Test the images locally
 
-`docker compose up --build` with `DEMO_MODE=true` in `backend/.env`, then open http://localhost:3000. This runs the two parts as separate containers. To try the single container that Render uses, run `docker build -t tarnfield .` and start it with the settings in `render.yaml`. It has the Lyzr SDK only; `backend/Dockerfile` also has the other platforms'.
+`docker compose up --build` with `DEMO_MODE=true` in `backend/.env`, then open http://localhost:3000. This runs the two parts as separate containers. To try the single container that Render uses, run `docker build -t tarnfield .` and start it with the settings in `render.yaml`.

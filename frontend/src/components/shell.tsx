@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useState } from "react";
-import { BookOpenCheck, Building2, Gauge, Inbox, ListTodo, LogOut, MessageCircleQuestion, ScrollText } from "lucide-react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { BookOpenCheck, Building2, Gauge, Inbox, ListTodo, LogOut, MessageCircleQuestion, ScrollText, Settings } from "lucide-react";
 import { Ask } from "@/components/ask";
 import { api, useApi, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+export type SystemStatus = { agents_configured: boolean; agents_live: boolean; model: string; platform: string; key_name: string; own_key: boolean; runs_open: boolean };
 
 const MeContext = createContext<Me | null>(null);
 export const useMe = () => useContext(MeContext)!;
@@ -14,13 +16,15 @@ export const useCan = () => { const me = useMe(); return (p: string) => me.permi
 const NAV = [
   { href: "/", label: "My work", icon: ListTodo }, { href: "/submissions", label: "Submissions", icon: Inbox }, { href: "/clients", label: "Clients", icon: Building2 }, { href: "/dashboard", label: "Dashboard", icon: Gauge },
   { href: "/guide", label: "Appetite guide", icon: BookOpenCheck }, { href: "/audit", label: "Audit log", icon: ScrollText },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [asking, setAsking] = useState(false);
   const { data: me, error } = useApi<Me>("/auth/me");
-  const { data: sys } = useApi<{ agents_configured: boolean; agents_live: boolean; model: string; platform: string; key_name: string }>(me ? "/system/status" : null);
+  const { data: sys, reload } = useApi<SystemStatus>(me ? "/system/status" : null);
+  useEffect(() => { window.addEventListener("agent-key-changed", reload); return () => window.removeEventListener("agent-key-changed", reload); }, [reload]);
   if (!me) return <p className="p-8 text-sm text-muted-foreground">{error ?? "Loading…"}</p>;
   return (
     <MeContext.Provider value={me}>
@@ -47,7 +51,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
         <main className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
-          {sys && !sys.agents_configured && <p role="alert" className="border-b border-[#ecd48b] bg-[#fdf3d7] px-6 py-2 text-sm">The agents are not configured, so new submissions cannot be assessed. An administrator must set {sys.key_name} on the server.</p>}
+          {sys && !sys.agents_configured && <p role="alert" className="border-b border-[#ecd48b] bg-[#fdf3d7] px-6 py-2 text-sm">The agents are not configured, so new submissions cannot be assessed. Add your own key in <Link href="/settings" className="font-semibold underline">Settings</Link>, or ask an administrator to set {sys.key_name} on the server.</p>}
           {sys?.agents_configured && !sys.agents_live && <p role="alert" className="bg-[#8f1d16] px-6 py-2 text-sm font-semibold text-white">Test mode: agent output on this server comes from a local test stub, not from {sys.platform}.</p>}
           {children}
         </main>

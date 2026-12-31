@@ -32,6 +32,18 @@ On Lyzr, only models known to the installed `lyzr-adk` work. A wrong name stops 
 
 The choice applies to new assessments. Every agent run stores the platform and model that made it, so earlier results keep their label, and **History**, then **What the agents did**, shows it.
 
+## A person's own key
+
+**Settings** lets anyone who is signed in use their own Lyzr, OpenAI, Google or Anthropic key, with that company's usual model or another they name. It applies to the submissions they add, the assessments they start and the questions they ask.
+
+- The key is checked with the company before it is accepted. The check looks up one record and costs nothing.
+- It is kept in an encrypted cookie that page scripts cannot read, tied to the person, and removed at sign-out. While a run needs it, it is also in the server's memory. It is not written to the database, the logs or the audit history, and it is cut out of any error a company sends back.
+- The audit log records that a person used their own key and for which company. `own_key` marks those runs and questions.
+- If the key fails, the run fails. It never falls back to the server's key or to another company.
+- In the public demonstration, these runs do not count towards the daily limits.
+
+The code is `app/own_key.py`. Other companies' keys do not work: each one needs an adapter.
+
 ## How it works
 
 `app/agents/platforms.py` has one class per platform. Each runs one agent once and returns the untouched reply. `app/agents/gateway.py` does the rest for all of them: it retries, checks the reply against the schema and records every attempt. To add a platform, write one class, then list it in `PLATFORMS` and in `PLATFORM_NAMES`.

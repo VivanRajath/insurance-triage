@@ -8,8 +8,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import audit
+from .. import audit, own_key
 from ..agents.gateway import AgentGateway
+from ..config import get_settings
 from ..db import get_db
 from ..documents.parse import render_page
 from ..models import (AppetiteRule, Assessment, AuditEvent, Decision, Document, Finding, GuideVersion, Submission, User, now)
@@ -216,8 +217,9 @@ def audit_verify(db: Session = Depends(get_db), _: User = Depends(read)):
 
 
 @router.get("/system/status")
-def status(_: User = Depends(read)):
-    agents = AgentGateway()
+def status(_: User = Depends(read), own: own_key.OwnKey | None = Depends(own_key.current)):
+    agents, cfg = AgentGateway(own=own), get_settings()
     p, missing = agents.platform, agents.missing_key
     return {"agents_configured": not missing, "agents_live": not missing and p.live, "model": p.model, "platform": p.label,
-            "key_name": missing or p.key_name}
+            "key_name": missing or p.key_name, "own_key": bool(own),
+            "runs_open": bool(own) or not cfg.demo_mode or cfg.demo_max_runs_per_day > 0}

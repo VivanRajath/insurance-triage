@@ -8,6 +8,8 @@ pydantic-settings
 pyyaml
 python-multipart
 PyJWT
+cryptography
+httpx
 lyzr-adk==0.1.13
 pdfplumber
 pypdfium2

@@ -125,7 +125,7 @@ class Stub:
     """override: {agent word: function(message) -> dict | str | int}. An int is returned as an HTTP error."""
 
     def __init__(self, port=0):
-        self.agents, self.override, self.calls = {}, {}, []
+        self.agents, self.override, self.calls, self.keys = {}, {}, [], []
         stub = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -141,6 +141,8 @@ class Stub:
                 self.wfile.write(data)
 
             def do_GET(self):
+                if "wrong" in self.headers.get("x-api-key", ""):
+                    return self.reply(403, {"detail": "Invalid API key"})
                 a = stub.agents.get(self.path.strip("/").split("/")[-1])
                 self.reply(200, a) if a else self.reply(404, {"detail": "no such agent"})
 
@@ -150,6 +152,7 @@ class Stub:
                     aid = uuid.uuid4().hex[:24]
                     stub.agents[aid] = {**body, "_id": aid}
                     return self.reply(200, {"agent_id": aid})
+                stub.keys.append(self.headers.get("x-api-key"))
                 name = stub.agents.get(body["agent_id"], {}).get("name", "")
                 key = next((k for k in ANSWERS if k in name), None)
                 if not key:

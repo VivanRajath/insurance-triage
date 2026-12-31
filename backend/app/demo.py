@@ -38,12 +38,13 @@ def check_daily_limit(db: Session) -> None:
     if not cfg.demo_mode:
         return
     if cfg.demo_max_runs_per_day <= 0:
-        raise HTTPException(429, "New assessments are switched off in this demo. The submissions already here can be reviewed and decided.")
+        raise HTTPException(429, "New assessments are switched off in this demo, unless you add your own agent key in Settings. "
+                                 "The submissions already here can be reviewed and decided.")
     db.execute(text("SELECT pg_advisory_xact_lock(7302)"))  # two visitors at once cannot both take the last one
     today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     if db.scalar(select(func.count()).select_from(Assessment).where(
-            Assessment.started_at >= today, Assessment.trigger != SAMPLE_TRIGGER)) >= cfg.demo_max_runs_per_day:
-        raise HTTPException(429, f"This demo allows {cfg.demo_max_runs_per_day} new assessments a day, and today's are used. "
+            Assessment.started_at >= today, Assessment.trigger != SAMPLE_TRIGGER, ~Assessment.own_key)) >= cfg.demo_max_runs_per_day:
+        raise HTTPException(429, f"This demo allows {cfg.demo_max_runs_per_day} new assessments a day, and today's are used. You can add your own agent key in Settings. "
                                  "The submissions already here can still be reviewed and decided. The count restarts at midnight UTC.")
 
 

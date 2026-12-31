@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from .. import ask, audit
+from .. import ask, audit, own_key
 from ..agents.definitions import ASSISTANT
 from ..agents.gateway import AgentGateway
 from ..config import get_settings
@@ -30,16 +30,18 @@ def check_limit(db: Session) -> None:
     if not cfg.demo_mode:
         return
     if cfg.demo_max_questions_per_day <= 0:
-        raise HTTPException(429, "Questions are switched off in this demo.")
+        raise HTTPException(429, "Questions are switched off in this demo, unless you add your own agent key in Settings.")
     db.execute(text("SELECT pg_advisory_xact_lock(7303)"))
     today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
-    if db.scalar(select(func.count()).select_from(AssistantQuestion).where(AssistantQuestion.created_at >= today)) >= cfg.demo_max_questions_per_day:
+    if db.scalar(select(func.count()).select_from(AssistantQuestion).where(AssistantQuestion.created_at >= today, ~AssistantQuestion.own_key)) >= cfg.demo_max_questions_per_day:
         raise HTTPException(429, f"This demo answers {cfg.demo_max_questions_per_day} questions a day, and today's are used.")
 
 
 @router.post("/ask")
-def answer(body: Question, db: Session = Depends(get_db), user: User = Depends(require("submission.read"))):
-    check_limit(db)
+def answer(body: Question, db: Session = Depends(get_db), user: User = Depends(require("submission.read")),
+           own: own_key.OwnKey | None = Depends(own_key.current)):
+    if not own:
+        check_limit(db)
     question, conversation = " ".join(body.question.split()), str(body.conversation)
     earlier = db.scalars(select(AssistantQuestion).where(AssistantQuestion.conversation == conversation, AssistantQuestion.user_id == user.id)
                          .order_by(AssistantQuestion.id.desc()).limit(3)).all()[::-1]
@@ -51,11 +53,11 @@ def answer(body: Question, db: Session = Depends(get_db), user: User = Depends(r
     records, focus = ask.gather(db, user, question, page, earlier)
     prompt = ask.message(question, user, records, earlier)
     db.commit()  # gives the connection back while the agent works
-    res = AgentGateway().run(ASSISTANT, prompt, "question", max_wait=20)
+    res = AgentGateway(own=own).run(ASSISTANT, prompt, "question", max_wait=20)
     checked = ask.check(res.output, records, question) if res.output else None
     row = AssistantQuestion(user_id=user.id, conversation=conversation, question=question, focus=focus, status=res.status, answer=checked,
                             platform=res.platform, live=res.live, lyzr_agent_id=res.lyzr_agent_id, session_id=res.session_id, model=res.model,
-                            agent_version=ASSISTANT.version, attempts=res.attempts, input_text=prompt, raw_output=res.raw_output, error=res.error,
+                            agent_version=ASSISTANT.version, own_key=bool(own), attempts=res.attempts, input_text=prompt, raw_output=res.raw_output, error=res.error,
                             duration_ms=res.duration_ms)
     db.add(row)
     db.flush()
@@ -65,7 +67,7 @@ def answer(body: Question, db: Session = Depends(get_db), user: User = Depends(r
     if not checked:
         raise HTTPException(503, {
             "busy": "The agents are reading a submission just now. Ask again in a minute.",
-            "not_configured": "The assistant has no agent key yet. An administrator must add it on the server.",
+            "not_configured": "The assistant has no agent key yet. Add your own in Settings, or ask an administrator to add one on the server.",
         }.get(res.status, "The agent service has no credit left, so the assistant cannot answer." if "402" in res.error
               else "The assistant could not answer just now. Try again."))
     return {"id": row.id, "live": res.live, **checked}

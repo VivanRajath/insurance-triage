@@ -202,6 +202,7 @@ class Assessment(Base):
     guide_version_id: Mapped[int] = fk("appetite_guide_versions.id")
     documents_used: Mapped[list] = mapped_column(JSONB)  # [{label, filename, sha256}]
     trigger: Mapped[str] = mapped_column(String(60))
+    own_key: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # the person's own agent key, not the server's
     status: Mapped[str] = mapped_column(String(20), default="running")
     step: Mapped[str] = mapped_column(String(60), default="queued")
     error: Mapped[str] = mapped_column(Text, default="")
@@ -433,6 +434,7 @@ class AssistantQuestion(Base):
     session_id: Mapped[str] = mapped_column(String(80), default="")
     model: Mapped[str] = mapped_column(String(80), default="")
     agent_version: Mapped[str] = mapped_column(String(40), default="")
+    own_key: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     attempts: Mapped[list] = mapped_column(JSONB, default=list)
     input_text: Mapped[str] = deferred(mapped_column(Text, nullable=False))
     raw_output: Mapped[str] = deferred(mapped_column(Text, nullable=False, default=""))

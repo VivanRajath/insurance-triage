@@ -1,9 +1,10 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { FileSpreadsheet, FileText, Upload, X } from "lucide-react";
 import { Notice } from "@/components/bits";
-import { PageHead, useCan } from "@/components/shell";
+import { PageHead, useCan, type SystemStatus } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, useApi } from "@/lib/api";
@@ -16,6 +17,7 @@ function NewSubmission() {
   const [typed, setTyped] = useState<string | null>(null);
   const asked = Number(useSearchParams().get("client"));
   const { data: known } = useApi<{ brokers: string[]; clients: { id: number; reference: string; name: string }[] }>("/intake-options");
+  const { data: sys } = useApi<SystemStatus>("/system/status");
   const title = (c: { reference: string; name: string }) => `${c.name} (${c.reference})`;
   const start = known?.clients.find((c) => c.id === asked);
   const name = typed ?? (start ? title(start) : "");
@@ -51,8 +53,10 @@ function NewSubmission() {
           <datalist id="clients">{known?.clients.map((c) => <option key={c.id} value={title(c)} />)}</datalist>
         </div>
         <p className="text-sm text-muted-foreground">{chosen ? `This will be filed under ${chosen.reference}.` : name.trim() ? "This will join the client with the same name, or create a new one." : "Leave the client empty and it is found from the application, by tax number and then by name."}</p>
+        {sys?.own_key && <Notice>The agents will use your own {sys.platform} key, and the files are sent to that company.</Notice>}
+        {sys && !sys.runs_open && <Notice tone="warn">New assessments are switched off in this demo. To run one, add your own agent key in <Link href="/settings" className="font-semibold underline">Settings</Link> first.</Notice>}
         {error && <Notice tone="bad">{error}</Notice>}
-        <Button type="submit" disabled={busy || !files.length}>{busy ? "Uploading…" : "Add submission"}</Button>
+        <Button type="submit" disabled={busy || !files.length || sys?.runs_open === false}>{busy ? "Uploading…" : "Add submission"}</Button>
       </form>
     </>
   );

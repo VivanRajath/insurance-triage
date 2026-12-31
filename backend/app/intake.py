@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from . import audit, clients
 from .agents import pipeline
+from .agents.gateway import AgentGateway
 from .config import get_settings
 from .demo import check_daily_limit
 from .documents.parse import UnsupportedFile, parse, sniff_kind
@@ -83,8 +84,8 @@ def add_documents(db: Session, sub: Submission, files: list[tuple[str, bytes, st
     return {"added": added, "duplicates": duplicates}
 
 
-def begin_assessment(db: Session, sub: Submission, trigger: str, saved_replies=None) -> int:
-    """Caller must hold a row lock on the submission. Commits, then queues the run."""
+def begin_assessment(db: Session, sub: Submission, trigger: str, saved_replies=None, own=None) -> int:
+    """own: the person's own agent key, if they added one. Caller must hold a row lock on the submission. Commits, then queues the run."""
     if db.scalar(select(Assessment.id).where(Assessment.submission_id == sub.id, Assessment.status == "running")):
         raise HTTPException(409, "An assessment is already running")
     if sub.stage == "decided":
@@ -95,13 +96,13 @@ def begin_assessment(db: Session, sub: Submission, trigger: str, saved_replies=N
     guide = db.scalar(select(GuideVersion).where(GuideVersion.status == "published"))
     if not guide:
         raise HTTPException(409, "No appetite guide is published")
-    if not saved_replies:  # those cost nothing
+    if not saved_replies and not own:  # those cost the owner of this server nothing
         check_daily_limit(db)
     last = db.scalar(select(func.max(Assessment.version)).where(Assessment.submission_id == sub.id)) or 0
-    a = Assessment(submission_id=sub.id, version=last + 1, guide_version_id=guide.id, trigger=trigger,
+    a = Assessment(submission_id=sub.id, version=last + 1, guide_version_id=guide.id, trigger=trigger, own_key=bool(own),
                    documents_used=[{"label": d.label, "filename": d.filename, "sha256": d.sha256} for d in docs])
     db.add(a)
     sub.stage = "processing"
     db.commit()
-    pipeline.start(a.id, saved_replies)
+    pipeline.start(a.id, saved_replies or (AgentGateway(own=own) if own else None))
     return a.id

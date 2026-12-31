@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import audit, demo
+from .. import audit, demo, own_key
 from ..config import get_settings
 from ..db import get_db
 from ..models import User
@@ -59,6 +59,7 @@ def sign_in(user: User, response: Response, db: Session) -> dict:
 @router.post("/logout")
 def logout(response: Response):
     response.delete_cookie(COOKIE)
+    own_key.forget(response)
     return {"ok": True}
 
 

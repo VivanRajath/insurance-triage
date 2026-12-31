@@ -52,9 +52,10 @@ def parse_strict(raw: str, model: type[BaseModel]) -> BaseModel:
 
 
 class AgentGateway:
-    def __init__(self, model: str = ""):
-        self.cfg = get_settings()
-        self.override = model or self.cfg.agent_model
+    def __init__(self, model: str = "", own=None):
+        """own: a person's own key and model (own_key.OwnKey). Then nothing else is tried, so their files go only where they chose."""
+        self.cfg, self.own = get_settings(), own
+        self.override = own.spec if own else model or self.cfg.agent_model
         if self.override:
             split_model(self.override)  # a mistake is reported here, before anything runs
         self.platform = self.make(self.models(next(iter(AGENTS.values())))[0])
@@ -66,6 +67,8 @@ class AgentGateway:
         name, model = split_model(spec)
         platform = PLATFORMS[name](self.cfg, model)
         platform.name = name
+        if self.own:
+            platform.key, platform.own = self.own.key, True
         return platform
 
     @property
@@ -135,6 +138,7 @@ class AgentGateway:
             except Exception as exc:
                 log.exception("Unexpected failure in agent %s", d.key)
                 res.error = f"{type(exc).__name__}: {exc}"
+            res.error = res.error.replace(platform.key, "[key]")  # some services repeat the key in their error, and errors are kept
             res.lyzr_agent_id = getattr(platform, "agent_id", "")
             res.attempts.append({"attempt": attempt, "ok": res.status == "succeeded", "error": res.error,
                                  "ms": int((time.monotonic() - t0) * 1000)})

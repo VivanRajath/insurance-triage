@@ -56,6 +56,7 @@ class Lyzr:
     SDK calls used: Studio(api_key, env, timeout), studio.create_agent(..., response_model=...),
     studio.get_agent(id), agent.run(message, session_id, user_id)."""
     label, key_name = "Lyzr", "LYZR_API_KEY"
+    own = False  # True when a person's own key is used instead of the server's, see own_key.py
 
     # Lyzr's shared credential for each provider, as in GitAgent's Lyzr adapter. Others need LYZR_LLM_CREDENTIAL_ID.
     CREDENTIALS = {"OpenAI": "lyzr_openai", "Anthropic": "lyzr_anthropic", "Google": "lyzr_google", "Perplexity": "lyzr_perplexity"}
@@ -72,11 +73,25 @@ class Lyzr:
         return threading.Semaphore(max(1, n))
 
     @staticmethod
-    @lru_cache(maxsize=2)
+    @lru_cache(maxsize=4)
     def _studio_for(api_key: str, url: str, timeout: int) -> Studio:
-        """One client per process: building a Studio takes about three seconds."""
+        """One client per key: building a Studio takes about three seconds."""
+        return Lyzr._new_studio(api_key, url, timeout)
+
+    @staticmethod
+    def _new_studio(api_key: str, url: str, timeout: int) -> Studio:
         env = "prod" if url == LYZR_PROD_URL else ServiceURLs(agent_api=url, rag_api=url, rai_api=url)
         return Studio(api_key=api_key, env=env, timeout=timeout)
+
+    def key_status(self, key: str) -> int:
+        """200 when Lyzr accepts the key. Looks up an agent that cannot exist, which costs nothing."""
+        try:
+            self._new_studio(key, self.cfg.lyzr_agent_api_url.rstrip("/"), 20).get_agent("0" * 24)
+        except NotFoundError:
+            return 200
+        except APIError as exc:
+            return exc.status_code or 503
+        return 200
 
     def studio(self) -> Studio:
         with _studio_lock:
@@ -86,12 +101,14 @@ class Lyzr:
         """Reuse the registered agent unless its definition, schema or model changed."""
         cfg, instructions = self.cfg, d.instructions + COMMON
         provider = parse_model(self.model)[0].value
-        credential = cfg.lyzr_llm_credential_id or self.CREDENTIALS.get(provider)
+        credential = (not self.own and cfg.lyzr_llm_credential_id) or self.CREDENTIALS.get(provider)
         if not credential:
             raise CallFailed(f"Set LYZR_LLM_CREDENTIAL_ID to your Lyzr credential for {provider}")
+        # Agents belong to one Lyzr account, so a person's own key gets its own set.
+        account = [hashlib.sha256(self.key.encode()).hexdigest()] if self.own and self.key != cfg.lyzr_api_key else []
         digest = hashlib.sha256(json.dumps(
             [d.name, d.role, d.goal, instructions, self.model, credential,
-             ResponseSchemaBuilder.to_json_schema(d.output)], sort_keys=True).encode()).hexdigest()
+             ResponseSchemaBuilder.to_json_schema(d.output), *account], sort_keys=True).encode()).hexdigest()
         where = (LyzrAgent.agent_key == d.key, LyzrAgent.config_hash == digest,
                  LyzrAgent.base_url == cfg.lyzr_agent_api_url)
         with _register_lock, SessionLocal() as db:

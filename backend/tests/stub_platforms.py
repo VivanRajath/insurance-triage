@@ -24,6 +24,10 @@ class PlatformStub:
                 self.end_headers()
                 self.wfile.write(data)
 
+            def do_GET(self):  # is this key accepted, and may it use this model?
+                sent = " ".join(self.headers.get(h, "") for h in ("Authorization", "x-goog-api-key", "x-api-key"))
+                self.send((400 if "x-goog-api-key" in self.headers else 401) if "wrong" in sent else 404 if "missing" in self.path else 200, {})
+
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 stub.requests.append((self.path, dict(self.headers), body))
